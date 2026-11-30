@@ -805,7 +805,33 @@ body:has(.cart-dialog[open]){overflow:hidden}
 </article>
 </main>
 <footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html?v=chlebell-nav6"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a><p>Mgr. Hana Bellová <span>·</span> Business ID 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Visit the bakery</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Shopping and privacy"><p class="ch-footer-heading">Shopping and privacy</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/terms.html?v=chlebell-nav6">Terms and conditions</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/privacy.html?v=chlebell-nav6">Privacy notice</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/cookies.html?v=chlebell-nav6">Cookie policy</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/complaints-and-withdrawal.html?v=chlebell-nav6">Complaints and withdrawal</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/delivery-and-payment.html?v=chlebell-nav6">Delivery and payment</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/withdrawal.html?v=chlebell-nav6">Withdraw from contract here</a></li><li><button type="button" data-privacy-open>Cookie settings</button></li></ul></nav></div></footer>
-<script>// Chlebell motion layer: scroll reveal, add-to-cart feedback and animated dialog closing.
+<script>(() => {
+  const source=new URLSearchParams(location.search).get('url');
+  if(!source)return;
+  let base;try{base=new URL(source);}catch{return;}
+  const pattern=/^\/AnriFay\/Chlebell-preview\/([^/]+)\//;
+  const match=base.pathname.match(pattern);
+  if(base.origin!=='https://raw.githubusercontent.com'||!match)return;
+  const ref=match[1];
+  const service=location.origin+location.pathname;
+  function normalize(href){
+    if(!href)return href;
+    if(href.startsWith('#'))return service+'?url='+base.href+href;
+    let target;try{target=new URL(href,document.baseURI);}catch{return href;}
+    if(target.origin!==location.origin||target.pathname!==location.pathname)return href;
+    const raw=target.searchParams.get('url');if(!raw)return href;
+    let file;try{file=new URL(raw);}catch{return href;}
+    if(file.origin!==base.origin||!pattern.test(file.pathname))return href;
+    file.pathname=file.pathname.replace(pattern,'/AnriFay/Chlebell-preview/'+ref+'/');
+    if(file.pathname===base.pathname)file=new URL(base.href);
+    return service+'?url='+file.href+target.hash;
+  }
+  for(const link of document.querySelectorAll('a[href]'))link.setAttribute('href',normalize(link.getAttribute('href')));
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');if(link)link.setAttribute('href',normalize(link.getAttribute('href')));
+  },true);
+})();
+</script><script>// Chlebell motion layer: scroll reveal, add-to-cart feedback and animated dialog closing.
 (() => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
