@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="cs">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/znacka.webp"><link rel="apple-touch-icon" href="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/apple-touch-icon.png"><title>E-shop Chlebell</title>
+<link rel="icon" href="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/znacka.webp"><link rel="apple-touch-icon" href="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/apple-touch-icon.png"><title>Pokladna Chlebell</title>
 <meta name="description" content="Objednejte si sladké chlebíčky, brownies a sušenky z Rožnova.">
 <style>@font-face {
   font-family: 'Archivo';
@@ -359,7 +359,7 @@ dialog img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; }
 .checkout-active .shop-hero,.checkout-active .shop-preview-note{display:none}
 .checkout-active .chlebell-menu{margin:1rem auto 0}
 .checkout-active .shop-main{padding-top:1rem}
-.cart-open{background:var(--yellow);color:var(--brown);white-space:nowrap}
+.cart-open{background:var(--orange);color:#fff;white-space:nowrap}
 .add-to-basket{border:0;border-radius:9px;background:var(--brown);color:var(--cream);padding:.5rem .65rem;font-weight:800;font-size:.84rem;white-space:nowrap}
 .add-to-basket:hover{background:var(--orange)}
 .cart-float{position:fixed;right:1rem;bottom:1rem;z-index:5;box-shadow:0 3px 15px #3b1e1e3d}
@@ -426,7 +426,7 @@ body:has(.cart-dialog[open]){overflow:hidden}
 
 .basket-icon{width:2.25rem;height:2.25rem;object-fit:contain}.cart-open{display:inline-flex;align-items:center;gap:.5rem}.cart-enhanced .shop-nav-link{display:none}
 
-.header-actions .cart-open{background:var(--yellow);color:var(--ink)}
+.header-actions .cart-open{background:var(--orange);color:#fff}
 
 /* Original red and brown buttons with a white cart icon. */
 .button.home-cart-open,.button.home-cart-float,.button.cart-open,.button.cart-float{background:var(--orange);color:#fff}
@@ -439,6 +439,9 @@ body:has(.cart-dialog[open]){overflow:hidden}
 .header-actions .home-cart-open .basket-icon,.header-actions .cart-open .basket-icon{width:1.25rem;height:1.25rem;flex-shrink:0}
 
 .home-cart-float .basket-icon,.cart-float .basket-icon{width:1.5rem;height:1.5rem;flex-shrink:0}
+
+/* This route is checkout only; products live on the homepage. */
+.checkout-only .shop-hero,.checkout-only .shop-products{display:none}
 </style><meta name="chlebell-preview" content="true"><style>.ch-footer {
   background: #461f19;
   color: #fff7ed;
@@ -520,6 +523,8 @@ body:has(.cart-dialog[open]){overflow:hidden}
   .ch-footer-grid { grid-template-columns: 1fr; }
 }
 
+
+.legal-page>.chlebell-menu{margin-top:1.5rem}.legal-page .legal-main{padding-top:2rem}.legal-sheet{box-shadow:0 0 0 1px #4b201b20}.legal-sheet h1{margin-top:0}.legal-sheet p,.legal-sheet li{line-height:1.7}
 </style><style>/* Chlebell motion layer: entrance, scroll reveal, hover and dialog transitions.
    Everything is decorative and switches off for visitors who prefer reduced motion. */
 :root {
@@ -665,15 +670,15 @@ dialog .close { z-index: 2; }
 .payment-note { font-size: .88rem; opacity: .8; }
 
 </style><meta name="robots" content="noindex,nofollow,noarchive"></head>
-<body class="shop-page" data-lang="cs">
+<body class="shop-page checkout-only" data-lang="cs">
 <header class="header wrap chlebell-menu">
-  <a class="brand" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html"><img class="original-logo" src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a>
+  <a class="brand" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-nav5"><img class="original-logo" src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a>
   <nav class="site-nav" aria-label="Hlavní navigace">
-  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html#nabidka">Nabídka</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html#pribeh">Náš příběh</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html#kontakt">Kde jsme</a></nav>
+  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-nav5#nabidka">Nabídka</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-nav5#pribeh">Náš příběh</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-nav5#kontakt">Kde jsme</a></nav>
   <div class="header-actions"><div class="flag-switch" role="group" aria-label="Jazyk">
-  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html" lang="cs" hreflang="cs" aria-label="Česky" title="Česky" aria-current="true"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"></path><path fill="#d7141a" d="M0 10h30v10H0z"></path><path fill="#11457e" d="m0 0 15 10L0 20z"></path></svg></a>
-  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html" lang="en" hreflang="en" aria-label="English" title="English"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#16356c" d="M0 0h30v20H0z"></path><path stroke="#fff" stroke-width="4" d="m0 0 30 20m0-20L0 20"></path><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20m0-20L0 20"></path><path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"></path><path stroke="#c8102e" stroke-width="3.4" d="M15 0v20M0 10h30"></path></svg></a>
-  </div><a class="button button-small shop-nav-link" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html" aria-current="page">Objednat</a></div>
+  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html?v=chlebell-nav5#pokladna" lang="cs" hreflang="cs" aria-label="Česky" title="Česky" aria-current="true"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"></path><path fill="#d7141a" d="M0 10h30v10H0z"></path><path fill="#11457e" d="m0 0 15 10L0 20z"></path></svg></a>
+  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html?v=chlebell-nav5#pokladna" lang="en" hreflang="en" aria-label="English" title="English"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#16356c" d="M0 0h30v20H0z"></path><path stroke="#fff" stroke-width="4" d="m0 0 30 20m0-20L0 20"></path><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20m0-20L0 20"></path><path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"></path><path stroke="#c8102e" stroke-width="3.4" d="M15 0v20M0 10h30"></path></svg></a>
+  </div><a class="button button-small shop-nav-link" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-nav5#vsechny-dobroty" aria-current="page">Objednat</a></div>
   </header><main class="shop-main">
 <div class="shop-hero">
     <div class="shop-hero-inner wrap">
@@ -684,7 +689,7 @@ dialog .close { z-index: 2; }
     <div class="shop-hero-art"><span class="shop-burst" aria-hidden="true"></span><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/hero.webp" width="625" height="490" alt="Brusinkovo-pomerančový chlebíček"><span class="shop-stamp">Ručně pečeno</span></div>
     </div>
     <div class="shop-ribbon" aria-hidden="true"><span>CHLEBÍČKY  ✦  BROWNIES  ✦  SUŠENKY  ✦  GRANOLA  ✦  CHLEBÍČKY  ✦  BROWNIES  ✦  SUŠENKY  ✦  GRANOLA  ✦  CHLEBÍČKY  ✦  BROWNIES  ✦  SUŠENKY  ✦  GRANOLA  ✦  CHLEBÍČKY  ✦  BROWNIES  ✦  SUŠENKY  ✦  GRANOLA</span></div></div><aside class="shop-notice shop-preview-note wrap"><strong>Náhled e-shopu</strong><p>Ceny a kapacita jsou ukázkové. Zkuste košík, termín i dopravu. Objednávka se neodešle a platba neproběhne.</p></aside><form action="#checkout" class="checkout wrap" id="checkout">
-<section class="shop-products" id="dobroty"><div class="product-heading">
+<section class="shop-products" id="dobroty" hidden><div class="product-heading">
     <span class="crumb" aria-hidden="true">✷</span><h2>Co si <em>dáte?</em></h2></div>
     <div class="shop-filters" role="group" aria-label="Filtrovat nabídku">
       <button type="button" data-category-filter="all" aria-pressed="true">Všechno</button>
@@ -711,7 +716,7 @@ dialog .close { z-index: 2; }
 <div id="preview-summary" class="shop-notice" role="status" hidden></div></section>
 </form>
 </main>
-<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a><p>Mgr. Hana Bellová <span>·</span> IČO 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Zastavte se v pekárně</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Nákup a soukromí"><p class="ch-footer-heading">Nákup a soukromí</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/zasady-cookies.html">Zásady cookies</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/reklamace-a-odstoupeni.html">Reklamace a odstoupení</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/doprava-a-platba.html">Doprava a platba</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/odstoupeni.html">Odstoupit od smlouvy zde</a></li><li><button type="button" data-privacy-open>Nastavení cookies</button></li></ul></nav></div></footer>
+<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-nav5"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a><p>Mgr. Hana Bellová <span>·</span> IČO 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Zastavte se v pekárně</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Nákup a soukromí"><p class="ch-footer-heading">Nákup a soukromí</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchodni-podminky.html?v=chlebell-nav5">Obchodní podmínky</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/ochrana-osobnich-udaju.html?v=chlebell-nav5">Ochrana osobních údajů</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/zasady-cookies.html?v=chlebell-nav5">Zásady cookies</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/reklamace-a-odstoupeni.html?v=chlebell-nav5">Reklamace a odstoupení</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/doprava-a-platba.html?v=chlebell-nav5">Doprava a platba</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/odstoupeni.html?v=chlebell-nav5">Odstoupit od smlouvy zde</a></li><li><button type="button" data-privacy-open>Nastavení cookies</button></li></ul></nav></div></footer>
 <dialog class="point-dialog" id="demo-packeta" aria-labelledby="point-title"><div class="dialog-copy">
   <h2 id="point-title">Výdejní místo</h2>
   <p>Ukázkový výběr. Ostrá verze otevře oficiální mapu Zásilkovny.</p>
@@ -878,6 +883,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
   const t = (cs, en) => english ? en : cs;
   const price = new Intl.NumberFormat(t('cs-CZ','en-GB'), {style:'currency',currency:'CZK'});
   const key = 'chlebell-cart-v1';
+  const home = document.querySelector('.header .brand').href;
   const itemLimit = 20;
   const inputs = [...form.querySelectorAll('input[data-price]')];
   const purchase = form.querySelector('.checkout-panel');
@@ -1119,6 +1125,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
       history.replaceState(null,'','#pokladna');
       active=true;
     }
+    if(!active){location.replace(home+'#vsechny-dobroty');return;}
     document.body.classList.toggle('checkout-active',active);
     catalog.hidden = active;
     purchase.hidden = !active;
@@ -1144,7 +1151,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
     return true;
   }
   next.addEventListener('click',()=>{ if (validate(panels[step])) showStep(step+1); });
-  back.addEventListener('click',()=>{ if (step===0) location.href=document.documentElement.lang==='en' ? (document.querySelector('meta[name="chlebell-preview"]') ? 'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#vsechny-dobroty' : '/?lang=en#vsechny-dobroty') : '/#vsechny-dobroty'; else showStep(step-1); });
+  back.addEventListener('click',()=>{ if (step===0) location.href=home+'#vsechny-dobroty'; else showStep(step-1); });
   form.addEventListener('input',()=>{persist();refresh();});
   form.addEventListener('change',refresh);
   form.addEventListener('submit',event=>{
