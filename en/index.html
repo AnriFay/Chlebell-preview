@@ -496,13 +496,12 @@ dialog .close { z-index: 2; }
 .payment-note { font-size: .88rem; opacity: .8; }
 
 </style><style>.basket-icon{width:2.25rem;height:2.25rem;object-fit:contain;flex-shrink:0}
-.home-cart-open,.home-cart-float{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--peach);color:var(--ink)}
+.home-cart-open,.home-cart-float{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--yellow);color:var(--ink)}
 .home-cart-open{white-space:nowrap}.home-cart-float{position:fixed;right:1.25rem;bottom:1.25rem;z-index:20;box-shadow:3px 4px 0 var(--brown)}
 .catalog-size-note{max-width:42rem;margin:1rem auto 2rem;text-align:center;line-height:1.6}
-.catalog-card>button{width:100%}.home-product-choices{padding:0 1rem 1.25rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.home-product-choices{padding:0 1rem 1.25rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .home-size{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1px solid var(--brown);border-radius:.4rem;padding:.65rem 2rem .65rem .65rem;min-width:0;width:100%}
 .home-add{font-size:1rem;padding:.65rem 1rem;background:var(--peach);color:var(--ink);width:100%}.home-enquiry{font-size:1rem;text-decoration:underline}
-.catalog-label .product-more{font-family:var(--body);font-size:.875rem;font-weight:500;white-space:nowrap;width:auto;height:auto;border:0;background:none;transform:none}
 .home-detail-choices .home-product-choices{padding:1rem 0 0}.home-ingredients p{white-space:pre-line;font-size:1rem}.home-ingredients h3{font-size:1rem}
 .home-cart-dialog{width:min(38rem,calc(100% - 2rem));max-height:85dvh;padding:1.5rem;background:var(--cream);color:var(--ink);border:2px solid var(--brown);border-radius:1rem}
 .home-cart-dialog::backdrop{background:#37191280}.home-cart-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}.home-cart-head h2{font-size:2rem;margin:0}.home-cart-close{font:inherit;font-size:2rem;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px}
@@ -511,11 +510,10 @@ dialog .close { z-index: 2; }
 .home-cart-feedback{position:fixed;bottom:6rem;left:50%;transform:translateX(-50%);padding:1rem 1.5rem;border-radius:1rem;background:var(--brown);color:var(--cream);z-index:100;opacity:0;pointer-events:none;max-width:calc(100% - 2rem);width:max-content}.home-cart-feedback.is-visible{opacity:1}
 .home-cart-float[hidden],.home-cart-foot [hidden],.home-product-choices [hidden]{display:none}
 .story-copy p{line-height:1.65}.shop-page.cart-enhanced .shop-nav-link{display:none}.cart-open,.cart-float{display:inline-flex;align-items:center;gap:.5rem}
-@media(max-width:600px){.home-cart-dialog{padding:1rem}.home-cart-line{flex-wrap:wrap;gap:.6rem}.home-cart-name{flex-basis:100%}.home-cart-line>strong{margin-left:auto}.home-cart-float{right:1rem;bottom:1rem}.home-cart-open{padding:.5rem .65rem}.home-cart-open .basket-icon{width:1.75rem;height:1.75rem}.catalog-label .product-more{font-size:.875rem}.header-actions{gap:.5rem}}
+@media(max-width:600px){.home-cart-dialog{padding:1rem}.home-cart-line{flex-wrap:wrap;gap:.6rem}.home-cart-name{flex-basis:100%}.home-cart-line>strong{margin-left:auto}.home-cart-float{right:1rem;bottom:1rem}.home-cart-open{padding:.5rem .65rem}.home-cart-open .basket-icon{width:1.75rem;height:1.75rem}.header-actions{gap:.5rem}}
 
-.catalog-card>button{height:auto}.catalog-card .home-add{display:flex;align-items:center;justify-content:center;height:auto;padding:.65rem 1rem;border:1px solid var(--brown);border-radius:.5rem;background:var(--peach);text-align:center}.catalog-card .home-add:hover{transform:none}.catalog-card .home-product-choices{padding-top:1rem}
 
-.home-product-price{margin:0;width:100%;font-size:1rem;font-weight:700}.catalog-label{min-height:3.5rem}@media(max-width:600px){.home-size{font-size:.875rem;padding-inline:.45rem 1.4rem}.home-product-choices{padding-inline:.6rem}.catalog-label{min-height:3.5rem}}
+.home-product-price{margin:0;width:100%;font-size:1rem;font-weight:700}@media(max-width:600px){.home-size{font-size:.875rem;padding-inline:.45rem 1.4rem}.home-product-choices{padding-inline:.6rem}}
 </style><meta name="robots" content="noindex,nofollow,noarchive"></head>
 <body>
   <a class="skip" href="#nabidka">Skip to products</a>
@@ -888,11 +886,6 @@ dialog.addEventListener("click", (event) => {
     const update=()=>{const value=byKey.get(select.value).price; selectedPrice.textContent=value>0?money(value):t('Cena na dotaz','Price on request');const unavailable=value<=0;add.hidden=unavailable;enquiry.hidden=!unavailable;};select.addEventListener('change',update);update();
     add.addEventListener('click',()=>adjust(byKey.get(select.value),1));
     wrap.append(select,selectedPrice,add,enquiry);return wrap;
-  }
-  for(const card of document.querySelectorAll('#products .catalog-card')) {
-    const key=card.querySelector('[data-product]')?.dataset.product;const p=products[key];if(!p)continue;
-    const info=card.querySelector('.plus');if(info){info.textContent=t('Více info','More info');info.classList.add('product-more');info.removeAttribute('aria-hidden');}
-    card.append(choices(p));
   }
   document.querySelector('main').addEventListener('click',e=>{
     const trigger=e.target.closest('button[data-product]');if(!trigger)return;
