@@ -428,15 +428,17 @@ body:has(.cart-dialog[open]){overflow:hidden}
 
 .header-actions .cart-open{background:var(--yellow);color:var(--ink)}
 
-/* Keep cart artwork legible in every button state. */
-.button.home-cart-open,.button.home-cart-float,.button.cart-open,.button.cart-float{background:var(--yellow);color:var(--ink)}
+/* Original red and brown buttons with a white cart icon. */
+.button.home-cart-open,.button.home-cart-float,.button.cart-open,.button.cart-float{background:var(--orange);color:#fff}
 .button.home-cart-open:hover,.button.home-cart-float:hover,.button.cart-open:hover,.button.cart-float:hover,
-.button.home-cart-open:focus-visible,.button.home-cart-float:focus-visible,.button.cart-open:focus-visible,.button.cart-float:focus-visible{background:#ffe77a;color:var(--ink)}
-.button.home-cart-open:active,.button.home-cart-float:active,.button.cart-open:active,.button.cart-float:active{background:#f3c829;color:var(--ink)}
+.button.home-cart-open:focus-visible,.button.home-cart-float:focus-visible,.button.cart-open:focus-visible,.button.cart-float:focus-visible{background:var(--brown);color:#fff}
+.button.home-cart-open:active,.button.home-cart-float:active,.button.cart-open:active,.button.cart-float:active{background:var(--brown);color:#fff}
 .button.home-cart-open:focus-visible,.button.home-cart-float:focus-visible,.button.cart-open:focus-visible,.button.cart-float:focus-visible{outline:2px solid var(--brown);outline-offset:3px}
 /* Match the original small navigation button; the icon must not add height. */
 .header-actions .home-cart-open,.header-actions .cart-open{padding:.55rem 1.18rem;min-height:40px;font-size:.9rem;gap:.45rem}
 .header-actions .home-cart-open .basket-icon,.header-actions .cart-open .basket-icon{width:1.25rem;height:1.25rem;flex-shrink:0}
+
+.home-cart-float .basket-icon,.cart-float .basket-icon{width:1.5rem;height:1.5rem;flex-shrink:0}
 </style><meta name="chlebell-preview" content="true"><style>.ch-footer {
   background: #461f19;
   color: #fff7ed;
@@ -1010,8 +1012,9 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
   function refresh() {
     const info = totals();
     bag.textContent = t('Košík','Cart') + ' (' + info.items + ')';
-    const icon = create('img','basket-icon'); icon.src='https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/cart-bakery.png'; icon.alt=''; icon.width=36; icon.height=36; bag.prepend(icon);
+    const icon = create('img','basket-icon'); icon.src='https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/cart.svg'; icon.alt=''; icon.width=36; icon.height=36; bag.prepend(icon);
     floating.textContent = t('Košík','Cart') + ' · ' + price.format(info.cost/100);
+    floating.prepend(icon.cloneNode());
     floating.hidden = !info.items || location.hash==='#pokladna';
     const cartScroll = cartItems.scrollTop;
     cartItems.replaceChildren();
