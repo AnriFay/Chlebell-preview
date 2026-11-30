@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="cs">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>E-shop Chlebell</title>
+<link rel="icon" href="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/znacka.webp"><title>E-shop Chlebell</title>
 <meta name="description" content="Objednejte si sladké chlebíčky, brownies a sušenky z Rožnova.">
 <style>@font-face {
   font-family: 'Archivo';
@@ -441,11 +441,10 @@ for (let offset = 1; offset <= 112; offset++) {
   const weekIndex = (monday - firstWeek) / (7 * oneDay);
   const available = weekIndex === 0 ? 0 : weekIndex === 1 ? 8 : 20;
   const status = previewEnglish
-    ? available ? `${available} loaf spaces left` : 'fully booked'
-    : available ? `volná kapacita: ${available} ks` : 'obsazeno';
+    ? available ? `${available} loaf spaces left` : 'loaves sold out'
+    : available ? `volná kapacita: ${available} ks` : 'chlebíčky vyprodány';
   const option = new Option(`${dateLabel.format(day)} · ${status}`, day.toISOString().slice(0, 10));
   option.dataset.remaining = available;
-  option.disabled = available === 0;
   bakingDate.add(option);
 }
 </script><script>const checkout = document.querySelector("#checkout");
@@ -477,7 +476,8 @@ if (checkout) {
     const selected = date.value;
     for (const option of [...date.options].slice(1)) {
       const remaining = Number(option.dataset.remaining);
-      option.disabled = remaining <= 0 || remaining < loaves;
+      // Full weeks stay open for cookies, brownies and granola.
+      option.disabled = remaining < loaves;
     }
     if (selected && date.selectedOptions[0]?.disabled) date.value = "";
     const next = [...date.options].slice(1).find(option => !option.disabled);
@@ -694,6 +694,8 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
   const confirmedDetails = create('p','confirmed-details');
   third.prepend(confirmedDetails);
   if (finalButton) third.append(finalButton);
+  const paymentNote = purchase.querySelector('.payment-note');
+  if (paymentNote) third.append(paymentNote);
   if (finalSummary) third.append(finalSummary);
   for (const panel of panels) purchase.append(panel);
   const stepControls = create('div','checkout-step-actions');
@@ -751,7 +753,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
     date.setCustomValidity('');
     for (const option of [...date.options].slice(1)) {
       const capacity = Number(option.dataset.remaining);
-      option.disabled = capacity===0 || capacity<info.breads;
+      option.disabled = capacity<info.breads;
     }
     if (date.selectedOptions[0]?.disabled) date.value = '';
   }
@@ -934,7 +936,249 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
 @media(max-width: 360px) {
   .ch-footer-grid { grid-template-columns: 1fr; }
 }
-</style><meta name="robots" content="noindex,nofollow,noarchive"></head>
+</style><style>/* Chlebell motion layer: entrance, scroll reveal, hover and dialog transitions.
+   Everything is decorative and switches off for visitors who prefer reduced motion. */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Smooth fade between pages in browsers with cross-document view transitions. */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: .22s ease both fade-out; }
+  ::view-transition-new(root) { animation: .38s var(--ease-out) both fade-in; }
+
+  /* Hero entrance. Individual translate/scale/rotate properties compose with the existing transforms. */
+  .hero .header { animation: drop-in .7s var(--ease-out) both; }
+  .hero-kicker { animation: rise .7s .12s var(--ease-out) both; }
+  .hero h1 { animation: rise 1s .18s var(--ease-out) both; }
+  .hero-band { animation: band-in .9s .3s var(--ease-out) both; }
+  .hero-food { animation: pop 1.05s .38s var(--ease-spring) both, float 7s 1.6s ease-in-out infinite; }
+  .hero-sticker { animation: stamp .75s .75s var(--ease-spring) both, wobble 5s 2s ease-in-out infinite; }
+  .hero-label { animation: stamp .75s .9s var(--ease-spring) both; }
+  .sun { animation: pop .8s 1s var(--ease-spring) both, spin 22s 1.8s linear infinite; }
+  .sun-two { animation-duration: .8s, 30s; animation-direction: normal, reverse; }
+  .hero-action { animation: rise .8s 1.05s var(--ease-out) both; }
+  .hero-band span, .ribbon span, .shop-ribbon span { animation: drift 18s ease-in-out infinite alternate; }
+  .ribbon span { animation-direction: alternate-reverse; }
+
+  /* Shop hero. */
+  .shop-hero-type > * { animation: rise .8s var(--ease-out) both; }
+  .shop-hero-type > :nth-child(2) { animation-delay: .08s; }
+  .shop-hero-type > :nth-child(3) { animation-delay: .16s; }
+  .shop-hero-type > :nth-child(4) { animation-delay: .24s; }
+  .shop-hero-art img { animation: pop 1s .2s var(--ease-spring) both, float 7s 1.4s ease-in-out infinite; }
+  .shop-stamp { animation: stamp .7s .7s var(--ease-spring) both; }
+  .shop-burst { animation: pop .9s .1s var(--ease-spring) both, spin 40s 1s linear infinite; }
+
+  /* Scroll reveal. Hidden only after motion.js marks the page as ready, so content never disappears without JavaScript. */
+  .motion-ready [data-reveal] {
+    transition: opacity .8s var(--ease-out), translate .9s var(--ease-out), scale .9s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+  .motion-ready [data-reveal]:not(.is-visible) { opacity: 0; translate: 0 32px; }
+  .motion-ready [data-reveal="zoom"]:not(.is-visible) { scale: .92; translate: 0 18px; }
+  .motion-ready [data-reveal="left"]:not(.is-visible) { translate: -40px 0; }
+  .motion-ready [data-reveal="right"]:not(.is-visible) { translate: 40px 0; }
+
+  /* Hover and press feedback. */
+  .button { transition: background .25s, color .25s, translate .35s var(--ease-spring), box-shadow .35s var(--ease-out), scale .2s; }
+  .button:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 6px 0 #4b201b26; }
+  .button:active:not(:disabled) { translate: 0 0; scale: .97; box-shadow: none; }
+  .feature-art img, .feature-art .burst { transition: rotate .6s var(--ease-spring), scale .6s var(--ease-spring); }
+  .feature:hover .feature-art img { rotate: 5deg; scale: 1.06; }
+  .feature:hover .burst { rotate: -12deg; scale: 1.05; }
+  .feature-label { transition: background .25s, translate .4s var(--ease-spring), box-shadow .4s var(--ease-out); }
+  .feature-label:hover { translate: 0 -3px; box-shadow: 0 10px 0 #4b201b1b; }
+  .plus { transition: rotate .45s var(--ease-spring), background .25s; }
+  .feature-label:hover .plus, .catalog-card button:hover .plus { rotate: 90deg; }
+  .catalog-card button { overflow: hidden; transition: transform .45s var(--ease-spring), box-shadow .45s var(--ease-out); }
+  .catalog-card button:hover { box-shadow: 0 14px 28px #4b201b26, 0 0 0 1px #4b201b24; }
+  .catalog-card img, .basket-art img { transition: scale .7s var(--ease-out); }
+  .catalog-card button:hover img, .basket-item:hover .basket-art img { scale: 1.06; }
+  .basket-item { transition: translate .45s var(--ease-spring), box-shadow .45s var(--ease-out); }
+  .basket-item:hover { translate: 0 -4px; box-shadow: 0 12px 26px #4b201b1f; }
+  .basket-art { overflow: hidden; }
+  .story-photo img { transition: rotate .8s var(--ease-spring); }
+  .story-photo:hover img { rotate: 2deg; }
+  .order-note { transition: rotate .6s var(--ease-spring); }
+  .order-note:hover { rotate: -2deg; }
+  .filters button, .shop-filters button { transition: background .25s, color .25s, scale .25s var(--ease-spring); }
+  .filters button:active, .shop-filters button:active { scale: .94; }
+  .ch-footer-social a { transition: translate .35s var(--ease-spring), background .25s; }
+  .ch-footer-social a:hover { translate: 0 -2px; background: #ffffff12; }
+
+  /* Filtered cards fade in again whenever they reappear (display:none restarts the animation). */
+  .motion-ready .catalog-card.is-visible:not([hidden]), .motion-ready .basket-item.is-visible:not([hidden]) { animation: card-in .5s var(--ease-out) backwards; }
+
+  /* Dialogs. */
+  dialog[open] { animation: dialog-in .45s var(--ease-spring) both; }
+  dialog[open]::backdrop { animation: fade-in .3s ease both; }
+  dialog.closing { animation: dialog-out .22s ease both; }
+  dialog.closing::backdrop { animation: fade-out .22s ease both; }
+  #detail { overflow-x: hidden; }
+  #detail[open] img { animation: image-in .8s .05s var(--ease-out) both; }
+  .cart-line { animation: card-in .35s var(--ease-out) both; }
+
+  /* Checkout. */
+  .checkout-step:not([hidden]), .checkout-review:not([hidden]) { animation: step-in .45s var(--ease-out) both; }
+  .checkout-progress li { transition: color .3s, background .3s; }
+  .shop-feedback { transition: opacity .3s, translate .45s var(--ease-spring); translate: 0 12px; }
+  .shop-feedback.is-visible { translate: 0 0; }
+  .cart-float { animation: rise .5s var(--ease-spring) both; }
+  .is-bumped { animation: bump .5s var(--ease-spring); }
+  .food-info[open] p { animation: rise .4s var(--ease-out) both; }
+
+  /* Cookie panel. */
+  .privacy-notice:not([hidden]) { animation: panel-in .55s var(--ease-spring) both; }
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes drop-in { from { opacity: 0; translate: 0 -24px; } }
+@keyframes pop { from { opacity: 0; scale: .6; } }
+@keyframes stamp { from { opacity: 0; scale: 1.7; } 60% { opacity: 1; } }
+@keyframes band-in { from { opacity: 0; clip-path: inset(0 50%); } to { clip-path: inset(0 0); } }
+@keyframes float { 50% { translate: 0 -12px; } }
+@keyframes wobble { 50% { rotate: 4deg; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes drift { from { translate: -4% 0; } to { translate: 4% 0; } }
+@keyframes card-in { from { opacity: 0; translate: 0 16px; scale: .97; } }
+@keyframes dialog-in { from { opacity: 0; translate: 0 30px; scale: .94; } }
+@keyframes dialog-out { to { opacity: 0; translate: 0 18px; scale: .97; } }
+@keyframes image-in { from { opacity: .3; scale: 1.05; } }
+@keyframes step-in { from { opacity: 0; translate: 18px 0; } }
+@keyframes bump { 30% { scale: 1.14; } 60% { scale: .96; } }
+@keyframes panel-in { from { opacity: 0; translate: 0 40px; } }
+
+/* The animated product photo must never cover the close button. */
+dialog .close { z-index: 2; }
+
+/* Withdrawal page. */
+.withdrawal-progress { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 1rem 0 1.4rem; counter-reset: step; }
+.withdrawal-progress li { counter-increment: step; padding: .35rem .8rem; border-radius: 100px; border: 1.5px solid #4b201b40; font-weight: 800; font-size: .9rem; }
+.withdrawal-progress li::before { content: counter(step) ". "; }
+.withdrawal-progress .step-current { background: var(--brown, #4b201b); color: var(--cream, #fff6e8); border-color: transparent; }
+.withdrawal-form { display: grid; gap: 1rem; margin-top: 1.2rem; }
+.withdrawal-form label { display: grid; gap: .35rem; font-weight: 800; }
+.withdrawal-form small { font-weight: 500; opacity: .8; }
+.withdrawal-form input, .withdrawal-form textarea { font: inherit; padding: .7rem .8rem; border: 1.5px solid #4b201b66; border-radius: 10px; background: #fff; color: inherit; }
+.withdrawal-form input:focus, .withdrawal-form textarea:focus { outline: 3px solid var(--peach, #ffa486); border-color: var(--brown, #4b201b); }
+.withdrawal-form .button { justify-self: start; }
+.withdrawal-summary { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.2rem; margin: 1.2rem 0; padding: 1rem 1.2rem; background: #fff3e2; border-radius: 14px; }
+.withdrawal-summary dt { font-weight: 800; }
+.withdrawal-summary dd { margin: 0; overflow-wrap: anywhere; }
+.withdrawal-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.withdrawal-actions form { margin: 0; }
+.withdrawal-record { white-space: pre-wrap; font: inherit; padding: 1rem 1.2rem; background: #fff3e2; border-radius: 14px; margin: 1rem 0; }
+.withdrawal-error { margin: 0 0 1rem; }
+.ch-footer-withdraw { font-weight: 800; }
+.food-info { margin: .2rem 0 .7rem; font-size: .9rem; }
+.food-info summary { cursor: pointer; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
+.food-info p { margin-top: .4rem; }
+.payment-note { font-size: .88rem; opacity: .8; }
+</style><script>// Chlebell motion layer: scroll reveal, add-to-cart feedback and animated dialog closing.
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  const root = document.documentElement;
+
+  // Elements that slide in as they scroll into view. [selector, variant]
+  const groups = [
+    ['.section-heading, .product-heading, .catalog > h2, .chlebell-news > h2', ''],
+    ['.feature', 'zoom'],
+    ['.story-photo', 'left'],
+    ['.story-copy', 'right'],
+    ['.filters, .shop-filters', ''],
+    ['.catalog-card, .basket-item, .chlebell-news li', 'zoom'],
+    ['.order-inner > div:first-child', 'left'],
+    ['.order-note', 'right'],
+    ['.legal-sheet', ''],
+    ['.ch-footer-grid > *', ''],
+  ];
+  const targets = [];
+  for (const [selector, variant] of groups) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (element.hasAttribute('data-reveal') && element.dataset.reveal) continue;
+      element.dataset.reveal = variant;
+      targets.push(element);
+    }
+  }
+  for (const element of document.querySelectorAll('[data-reveal]')) if (!targets.includes(element)) targets.push(element);
+
+  if ('IntersectionObserver' in window) {
+    // Stagger siblings that enter the viewport together.
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
+      visible.forEach((element, index) => {
+        element.style.setProperty('--reveal-delay', Math.min(index, 6) * 0.08 + 's');
+        element.classList.add('is-visible');
+        observer.unobserve(element);
+        element.addEventListener('transitionend', () => element.style.removeProperty('--reveal-delay'), { once: true });
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+    targets.forEach(element => observer.observe(element));
+    root.classList.add('motion-ready');
+  }
+
+  // Filter buttons: cards that reappear get a short entrance.
+  document.addEventListener('click', event => {
+    const filter = event.target.closest('[data-filter], [data-category-filter]');
+    if (filter) {
+      for (const card of document.querySelectorAll('.catalog-card, .basket-item')) {
+        card.classList.add('is-visible');
+        card.style.removeProperty('--reveal-delay');
+      }
+    }
+    // Make the cart button bounce when a product is added.
+    if (event.target.closest('.add-to-basket, .quantity-control')) {
+      requestAnimationFrame(() => {
+        for (const cart of document.querySelectorAll('.cart-open, .cart-float')) {
+          cart.classList.remove('is-bumped');
+          void cart.offsetWidth;
+          cart.classList.add('is-bumped');
+        }
+      });
+    }
+  });
+  document.addEventListener('animationend', event => event.target.classList?.remove('is-bumped'));
+
+  // Dialogs fade out instead of disappearing at once.
+  if (window.HTMLDialogElement) {
+    const nativeClose = HTMLDialogElement.prototype.close;
+    HTMLDialogElement.prototype.close = function close(value) {
+      if (!this.open || this.classList.contains('closing') || document.hidden) return nativeClose.call(this, value);
+      this.classList.add('closing');
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        this.classList.remove('closing');
+        nativeClose.call(this, value);
+      };
+      this.addEventListener('animationend', finish, { once: true });
+      setTimeout(finish, 320);
+    };
+    document.addEventListener('cancel', event => {
+      if (event.target instanceof HTMLDialogElement && !event.target.classList.contains('closing')) {
+        event.preventDefault();
+        event.target.close();
+      }
+    }, true);
+    document.addEventListener('submit', event => {
+      const form = event.target;
+      if (form.method === 'dialog' && !event.defaultPrevented) {
+        const dialog = form.closest('dialog');
+        if (!dialog) return;
+        event.preventDefault();
+        dialog.close(event.submitter?.value ?? '');
+      }
+    });
+  }
+})();
+</script><meta name="robots" content="noindex,nofollow,noarchive"></head>
 <body class="shop-page" data-lang="cs">
 <header class="header wrap chlebell-menu">
   <a class="brand" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html"><img class="original-logo" src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.jpg" alt="Chlebell" width="634" height="156"></a>
@@ -981,7 +1225,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
 <div id="preview-summary" class="shop-notice" role="status" hidden></div></section>
 </form>
 </main>
-<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.jpg" alt="Chlebell" width="634" height="156"></a><p>Mgr. Hana Bellová <span>·</span> IČO 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Zastavte se v pekárně</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Nákup a soukromí"><p class="ch-footer-heading">Nákup a soukromí</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/zasady-cookies.html">Zásady cookies</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/reklamace-a-odstoupeni.html">Reklamace a odstoupení</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/doprava-a-platba.html">Doprava a platba</a></li><li><button type="button" data-privacy-open>Nastavení cookies</button></li></ul></nav></div></footer>
+<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.jpg" alt="Chlebell" width="634" height="156"></a><p>Mgr. Hana Bellová <span>·</span> IČO 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Zastavte se v pekárně</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Nákup a soukromí"><p class="ch-footer-heading">Nákup a soukromí</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/zasady-cookies.html">Zásady cookies</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/reklamace-a-odstoupeni.html">Reklamace a odstoupení</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/doprava-a-platba.html">Doprava a platba</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/odstoupeni.html">Odstoupit od smlouvy zde</a></li><li><button type="button" data-privacy-open>Nastavení cookies</button></li></ul></nav></div></footer>
 <dialog class="point-dialog" id="demo-packeta" aria-labelledby="point-title"><div class="dialog-copy">
   <h2 id="point-title">Výdejní místo</h2>
   <p>Ukázkový výběr. Ostrá verze otevře oficiální mapu Zásilkovny.</p>
