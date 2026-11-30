@@ -71,6 +71,7 @@
 }
 
 
+
 :root {
   --cream: #fff6e8;
   --paper: #fffaf1;
@@ -263,6 +264,7 @@ dialog img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; }
   .flag-switch svg { width:19px; }
   .chlebell-menu .shop-nav-link { padding-inline:.66rem; }
 }
+
 </style><style>.shop-page { display:flow-root; background:linear-gradient(var(--peach) 0 110px,var(--cream) 110px); }
 .shop-page > .chlebell-menu { margin:24px auto -80px; top:0; }
 .shop-main { padding-bottom:5rem; }
@@ -420,447 +422,10 @@ body:has(.cart-dialog[open]){overflow:hidden}
  .shop-page .chlebell-menu .brand img{width:auto;height:52px}
  .shop-page .chlebell-menu .shop-nav-link{display:none}
 }
-</style><script>const bakingDate = document.querySelector('#checkout [name="date"]');
-const previewEnglish = document.documentElement.lang === 'en';
-const previewLocale = previewEnglish ? 'en-GB' : 'cs-CZ';
-const todayInPrague = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit'
-}).formatToParts(new Date());
-const dayParts = Object.fromEntries(todayInPrague.map(({ type, value }) => [type, value]));
-const start = Date.UTC(Number(dayParts.year), Number(dayParts.month) - 1, Number(dayParts.day));
-const dateLabel = new Intl.DateTimeFormat(previewLocale, {
-  weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
-});
-const oneDay = 86_400_000;
-let firstWeek;
 
-for (let offset = 1; offset <= 112; offset++) {
-  const day = new Date(start + offset * oneDay);
-  const weekday = day.getUTCDay();
-  const month = day.getUTCMonth();
-  if (![1, 4, 5].includes(weekday) || [0, 7].includes(month)) continue;
 
-  const monday = day.getTime() - (weekday - 1) * oneDay;
-  firstWeek ??= monday;
-  const weekIndex = (monday - firstWeek) / (7 * oneDay);
-  const available = weekIndex === 0 ? 0 : weekIndex === 1 ? 8 : 20;
-  const status = previewEnglish
-    ? available ? `${available} loaf spaces left` : 'loaves sold out'
-    : available ? `volná kapacita: ${available} ks` : 'chlebíčky vyprodány';
-  const option = new Option(`${dateLabel.format(day)} · ${status}`, day.toISOString().slice(0, 10));
-  option.dataset.remaining = available;
-  bakingDate.add(option);
-}
-</script><script>const checkout = document.querySelector("#checkout");
-if (checkout) {
-  const date = checkout.elements.date;
-  const delivery = checkout.elements.delivery;
-  const quantities = [...checkout.querySelectorAll("[data-price]")];
-  const en = document.body.dataset.lang === "en";
-  const money = new Intl.NumberFormat(en ? "en-CZ" : "cs-CZ", { style: "currency", currency: "CZK" });
-
-  function recalculate() {
-    let pieces = 0;
-    let loaves = 0;
-    let total = Number(delivery.selectedOptions[0].dataset.fee);
-    for (const quantity of quantities) {
-      const count = Number(quantity.value) || 0;
-      pieces += count;
-      loaves += count * Number(quantity.dataset.bread);
-      total += count * Number(quantity.dataset.price);
-    }
-    document.querySelector("#total").value = money.format((pieces ? total : 0) / 100);
-    for (const field of checkout.querySelectorAll("[data-field]")) {
-      const kind = field.dataset.field;
-      const required = kind === "phone" ? delivery.value !== "pickup" : kind === "point" ? delivery.value === "packeta" : delivery.value === "home";
-      field.hidden = !required;
-      const input = field.querySelector("input, textarea");
-      if (!input.readOnly) input.required = required;
-    }
-    const selected = date.value;
-    for (const option of [...date.options].slice(1)) {
-      const remaining = Number(option.dataset.remaining);
-      // Full weeks stay open for cookies, brownies and granola.
-      option.disabled = remaining < loaves;
-    }
-    if (selected && date.selectedOptions[0]?.disabled) date.value = "";
-    const next = [...date.options].slice(1).find(option => !option.disabled);
-    document.querySelector("#date-info").textContent = next
-      ? (en ? "First available baking date: " : "První dostupný termín pečení: ") + next.textContent.split(" · ")[0]
-      : en ? "There is no date with enough capacity for this quantity." : "Pro toto množství není dostupný termín.";
-    date.setCustomValidity(next ? "" : (en ? "Reduce the number of loaves." : "Snižte počet chlebíčků."));
-  }
-
-  checkout.addEventListener("input", recalculate);
-  checkout.addEventListener("change", recalculate);
-  recalculate();
-}
-</script><script>const previewForm = document.querySelector('#checkout');
-const previewSummary = document.querySelector('#preview-summary');
-const previewButton = document.querySelector('#preview-summary-button');
-const previewItems = [...previewForm.querySelectorAll('[data-price]')];
-function clearPreview() {
-  previewSummary.hidden = true;
-  previewItems[0]?.setCustomValidity('');
-}
-
-function showPreview() {
-  if (!previewItems.some(item => Number(item.value) > 0)) {
-    previewItems[0]?.setCustomValidity(previewEnglish ? 'Pick at least one product.' : 'Vyberte alespoň jeden produkt.');
-  }
-  if (!previewForm.reportValidity()) return;
-
-  if (previewForm.elements.delivery.value === 'packeta' && !pointName.value) {
-    pointStatus.textContent = previewEnglish ? 'Select a pickup point to continue.' : 'Pro pokračování vyberte výdejní místo.';
-    pointOpener.focus();
-    return;
-  }
-  const date = bakingDate.selectedOptions[0].textContent.split(' · ')[0];
-  const delivery = previewForm.elements.delivery.selectedOptions[0].textContent;
-  const total = document.querySelector('#total').value;
-  const title = document.createElement('strong');
-  title.textContent = previewEnglish ? 'Example order summary' : 'Ukázkový souhrn objednávky';
-  const details = document.createElement('p');
-  const point = previewForm.elements.delivery.value === 'packeta' ? ` · ${pointName.value}` : '';
-  details.textContent = `${date} · ${delivery}${point} · ${previewEnglish ? 'Total' : 'Celkem'} ${total}`;
-  const list = document.createElement('ul');
-  for (const item of previewItems) {
-    if (!(Number(item.value) > 0)) continue;
-    const card = item.closest('.basket-item');
-    const row = document.createElement('li');
-    row.textContent = `${item.value} × ${card.querySelector('h2').textContent} · ${item.closest('.variant').querySelector('.variant-name').textContent}`;
-    list.append(row);
-  }
-  const message = document.createElement('p');
-  message.textContent = previewEnglish ? 'This order was not sent.' : 'Objednávka se neodeslala.';
-  previewSummary.replaceChildren(title, details, list, message);
-  previewSummary.hidden = false;
-}
-
-previewForm.addEventListener('input', clearPreview);
-previewForm.addEventListener('change', clearPreview);
-previewForm.addEventListener('submit', event => {
-  event.preventDefault();
-  showPreview();
-});
-previewButton.addEventListener('click', showPreview);
-clearPreview();
-
-const pointDialog = document.querySelector('#demo-packeta');
-const pointName = document.querySelector('[data-example="point"]');
-const pointStatus = document.querySelector('#demo-packeta-selected');
-const pointOpener = document.querySelector('#demo-packeta-open');
-pointOpener.addEventListener('click', () => pointDialog.showModal());
-for (const button of pointDialog.querySelectorAll('[data-point]')) {
-  button.addEventListener('click', () => {
-    pointName.value = button.dataset.point;
-    pointStatus.textContent = pointName.value;
-    pointDialog.close();
-    clearPreview();
-    pointOpener.focus();
-  });
-}
-for (const filter of document.querySelectorAll('[data-category-filter]')) {
-  filter.addEventListener('click', () => {
-    const category = filter.dataset.categoryFilter;
-    for (const option of document.querySelectorAll('[data-category-filter]')) {
-      option.setAttribute('aria-pressed', String(option === filter));
-    }
-    for (const card of document.querySelectorAll('.basket-item')) {
-      card.hidden = category !== 'all' && card.dataset.category !== category;
-    }
-  });
-}
-</script><script>(() => {
-  const form = document.querySelector('#checkout');
-  if (!form) return;
-  const english = document.documentElement.lang === 'en';
-  const t = (cs, en) => english ? en : cs;
-  const price = new Intl.NumberFormat(t('cs-CZ','en-GB'), {style:'currency',currency:'CZK'});
-  const key = 'chlebell-cart-v1';
-  const itemLimit = 20;
-  const inputs = [...form.querySelectorAll('input[data-price]')];
-  const purchase = form.querySelector('.checkout-panel');
-  const catalog = form.querySelector('.shop-products');
-  const date = form.elements.date;
-  const delivery = form.elements.delivery;
-  const header = document.querySelector('.header-actions');
-  const create = (tag, css, text) => {
-    const element = document.createElement(tag);
-    if (css) element.className = css;
-    if (text) element.textContent = text;
-    return element;
-  };
-  const button = (text, css='button button-dark') => {
-    const element = create('button',css,text);
-    element.type = 'button';
-    return element;
-  };
-  const products = inputs.map(input => {
-    const card = input.closest('.basket-item');
-    return {input, key:input.name, bread:input.dataset.bread==='1', cost:Number(input.dataset.price),
-      title:card.querySelector('h2').textContent, variant:input.closest('label').querySelector('.variant-name').textContent,
-      image:card.querySelector('img')?.getAttribute('src')};
-  });
-  const count = product => Number(product.input.value) || 0;
-  const totals = () => products.reduce((sum, p) => {
-    const n = count(p);
-    sum.items += n; sum.breads += p.bread ? n : 0; sum.cost += n * p.cost;
-    return sum;
-  },{items:0,breads:0,cost:0});
-  function restore() {
-    if (form.dataset.restore === 'server') return;
-    try {
-      const stored = JSON.parse(localStorage.getItem(key) || '{}');
-      // Keep previous baskets intact so customers can choose which items to remove.
-      for (const p of products) {
-        p.input.value = Math.max(0,Math.min(Number(p.input.max),Math.floor(Number(stored[p.key]) || 0)));
-      }
-    } catch {}
-  }
-  function persist() {
-    try { localStorage.setItem(key,JSON.stringify(Object.fromEntries(products.filter(p=>count(p)).map(p=>[p.key,count(p)])))); }
-    catch {}
-  }
-  const limitMessage = t('Maximálně 20 kusů na objednávku.','Maximum 20 items per order.');
-  const canCheckout = info => info.items > 0 && info.items <= itemLimit;
-  restore();
-
-  const bag = button('', 'button button-small cart-open');
-  header.append(bag);
-  const floating = button('', 'button button-dark cart-float');
-  document.body.append(floating);
-  const live = create('div','shop-feedback');
-  live.setAttribute('role','status');
-  document.body.append(live);
-  let feedbackTimer;
-  function feedback(message) {
-    live.textContent = message;
-    if (cart.open) cartStatus.textContent = message;
-    live.classList.add('is-visible');
-    clearTimeout(feedbackTimer);
-    feedbackTimer = setTimeout(() => live.classList.remove('is-visible'),3500);
-  }
-
-  const cart = create('dialog','cart-dialog');
-  cart.setAttribute('aria-labelledby','basket-title');
-  const cartHead = create('div','cart-head');
-  const heading = create('h2','',t('Košík','Cart'));
-  heading.id = 'basket-title';
-  const close = button('×', 'cart-close');
-  close.setAttribute('aria-label',t('Zavřít košík','Close cart'));
-  cartHead.append(heading,close);
-  const cartItems = create('div','cart-items');
-  const cartFoot = create('div','cart-foot');
-  const cartTotal = create('strong','cart-total');
-  const checkout = button(t('Přejít k pokladně','Go to checkout'));
-  const cartCount = create('p','cart-count');
-  const cartStatus = create('p','cart-status');
-  cartStatus.setAttribute('role','status');
-  cartFoot.append(cartCount,cartStatus,cartTotal,checkout);
-  cart.append(cartHead,cartItems,cartFoot);
-  document.body.append(cart);
-  close.addEventListener('click',()=>cart.close());
-
-  const review = create('aside','checkout-review');
-  const reviewHeading = create('h2','',t('Přehled objednávky','Order summary'));
-  const reviewItems = create('ul','checkout-review-items');
-  const reviewTotal = create('strong','');
-  const edit = button(t('Upravit košík','Edit cart'),'button button-outline');
-  review.append(reviewHeading,reviewItems,reviewTotal,edit);
-  purchase.after(review);
-  const originalTitle = purchase.querySelector('h2');
-  if (originalTitle) originalTitle.textContent = t('Pokladna','Checkout');
-
-  const first = create('section','checkout-step');
-  const second = create('section','checkout-step');
-  const third = create('section','checkout-step');
-  const panels = [first,second,third];
-  const stepNames = [t('Termín a doprava','Baking & delivery'),t('Kontaktní údaje','Contact details'),t('Kontrola objednávky','Review & payment')];
-  const navigation = create('ol','checkout-progress');
-  for (const title of stepNames) navigation.append(create('li','',title));
-  if (originalTitle) originalTitle.after(navigation);
-  const finalButton = purchase.querySelector('#preview-summary-button,button[type="submit"]');
-  const finalSummary = purchase.querySelector('#preview-summary');
-  first.append(date.closest('label'),purchase.querySelector('#date-info'),delivery.closest('label'));
-  const fields = purchase.querySelector('.checkout-fields');
-  for (const name of ['point','address']) {
-    const group = purchase.querySelector(`[data-field="${name}"]`);
-    if (group) first.append(group);
-  }
-  const exampleNote = purchase.querySelector('.preview-field-note');
-  if (exampleNote) second.append(exampleNote);
-  second.append(fields);
-  const consent = purchase.querySelector('.terms-check');
-  if (consent) third.append(consent);
-  const totalOutput = purchase.querySelector('.shop-total');
-  if (totalOutput) third.append(totalOutput);
-  const confirmedDetails = create('p','confirmed-details');
-  third.prepend(confirmedDetails);
-  if (finalButton) third.append(finalButton);
-  const paymentNote = purchase.querySelector('.payment-note');
-  if (paymentNote) third.append(paymentNote);
-  if (finalSummary) third.append(finalSummary);
-  for (const panel of panels) purchase.append(panel);
-  const stepControls = create('div','checkout-step-actions');
-  const back = button(t('Zpět','Back'),'button button-outline');
-  const next = button(t('Pokračovat','Continue'));
-  stepControls.append(back,next);
-  purchase.append(stepControls);
-  let step = 0;
-
-  function refresh() {
-    const info = totals();
-    bag.textContent = t('Košík','Cart') + ' (' + info.items + ')';
-    floating.textContent = t('Košík','Cart') + ' · ' + price.format(info.cost/100);
-    floating.hidden = !info.items || location.hash==='#pokladna';
-    const cartScroll = cartItems.scrollTop;
-    cartItems.replaceChildren();
-    reviewItems.replaceChildren();
-    if (!info.items) cartItems.append(create('p','',t('Košík je prázdný.','Your cart is empty.')));
-    for (const product of products.filter(p=>count(p))) {
-      const row = create('article','cart-line');
-      if (product.image) {
-        const image = create('img','');
-        image.src = product.image;
-        image.alt = '';
-        row.append(image);
-      }
-      const desc = create('div','cart-product-name');
-      desc.append(create('strong','',product.title),create('span','',product.variant));
-      const controls = create('div','cart-quantity');
-      const minus = button('−','quantity-control');
-      const plus = button('+','quantity-control');
-      minus.setAttribute('aria-label',t('Odebrat ','Remove ')+product.title+' '+product.variant);
-      plus.setAttribute('aria-label',t('Přidat ','Add ')+product.title+' '+product.variant);
-      minus.addEventListener('click',()=>change(product,-1,minus));
-      plus.addEventListener('click',()=>change(product,1,plus));
-      controls.append(minus,create('span','',String(count(product))),plus);
-      row.append(desc,controls,create('strong','cart-price',price.format(product.cost*count(product)/100)));
-      cartItems.append(row);
-      reviewItems.append(create('li','',count(product)+' × '+product.title+' · '+product.variant));
-    }
-    const fee = info.items ? Number(delivery.selectedOptions[0].dataset.fee) : 0;
-    cartItems.scrollTop = cartScroll;
-    cartCount.textContent = info.items
-      ? t('Kusů celkem: ','Total items: ') + info.items + ' / ' + itemLimit + t(' · Z toho chlebíčky: ',' · Of which loaves: ') + info.breads
-      : '';
-    const excess = info.items - itemLimit;
-    cartStatus.textContent = excess>0
-      ? t('Snižte množství alespoň o ','Remove at least ') + excess + t(' ks. Maximum je 20.',' item(s). The limit is 20.')
-      : '';
-    cartTotal.textContent = t('Mezisoučet','Subtotal')+' '+price.format(info.cost/100);
-    reviewTotal.textContent = t('Celkem s dopravou','Total with delivery')+' '+price.format((info.cost+fee)/100);
-    checkout.disabled = !canCheckout(info);
-    next.disabled = !canCheckout(info);
-    if (finalButton && finalButton.type==='button') finalButton.disabled = !canCheckout(info);
-    date.setCustomValidity('');
-    for (const option of [...date.options].slice(1)) {
-      const capacity = Number(option.dataset.remaining);
-      option.disabled = capacity<info.breads;
-    }
-    if (date.selectedOptions[0]?.disabled) date.value = '';
-  }
-  function change(product, diff, restoreFocus) {
-    const current = count(product);
-    const info = totals();
-    if (diff>0 && (info.items>=itemLimit || current>=Number(product.input.max))) {
-      feedback(info.items>=itemLimit ? limitMessage : t('Dosáhli jste maximálního množství této položky.','You reached the maximum quantity for this item.'));
-      return;
-    }
-    product.input.value = Math.max(0,current+diff);
-    product.input.dispatchEvent(new Event('input',{bubbles:true}));
-    if (restoreFocus && cart.open) {
-      const replacement = [...cartItems.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===restoreFocus.getAttribute('aria-label'));
-      (replacement || close).focus({preventScroll:true});
-    }
-    if (diff>0 && !cart.open) feedback(t('V košíku: ','Added: ')+product.title+' · '+product.variant);
-  }
-  for (const product of products) {
-    product.input.type = 'hidden';
-    const add = button(t('Do košíku','Add to cart'),'add-to-basket');
-    add.setAttribute('aria-label',t('Do košíku: ','Add to cart: ')+product.title+' · '+product.variant);
-    add.addEventListener('click',()=>change(product,1));
-    product.input.after(add);
-  }
-  function showCart() {
-    refresh();
-    cart.showModal();
-    cartItems.scrollTop = 0;
-    close.focus({preventScroll:true});
-  }
-  for (const trigger of [bag,floating,edit]) trigger.addEventListener('click',showCart);
-  function showStep(number, focus = true) {
-    step = number;
-    panels.forEach((panel,i)=>panel.hidden=i!==step);
-    [...navigation.children].forEach((node,i)=>{
-      node.classList.toggle('step-current',i===step);
-      if (i===step) node.setAttribute('aria-current','step');
-      else node.removeAttribute('aria-current');
-    });
-    next.hidden = step===panels.length-1;
-    back.textContent = step===0 ? t('Zpět k nabídce','Back to products') : t('Zpět','Back');
-    if (step===2) {
-      const selectedDate=date.selectedOptions[0]?.textContent.split(' · ')[0];
-      const selectedDelivery=delivery.selectedOptions[0].textContent;
-      confirmedDetails.textContent = [selectedDate,selectedDelivery].filter(Boolean).join(' · ');
-    }
-    if (focus && originalTitle) {
-      originalTitle.tabIndex=-1;
-      originalTitle.focus({preventScroll:true});
-      window.scrollTo(0,0);
-    }
-  }
-  function route() {
-    let active = location.hash==='#pokladna' && totals().items>0;
-    if (form.dataset.restore==='server' && totals().items>0 && !location.hash) {
-      history.replaceState(null,'','#pokladna');
-      active=true;
-    }
-    document.body.classList.toggle('checkout-active',active);
-    catalog.hidden = active;
-    purchase.hidden = !active;
-    review.hidden = !active;
-    if (active) showStep(0);
-    refresh();
-  }
-  checkout.addEventListener('click',()=>{
-    if (!canCheckout(totals())) return;
-    cart.close();
-    location.hash='pokladna';
-  });
-  function validate(panel) {
-    if (panel===first && delivery.value==='packeta') {
-      const selected = form.querySelector('#packeta-point-id,[data-example="point"]');
-      if (!selected?.value) {
-        feedback(t('Vyberte box nebo výdejní místo.','Select a box or pickup point.'));
-        form.querySelector('#packeta-open,#demo-packeta-open')?.focus();
-        return false;
-      }
-    }
-    for (const field of panel.querySelectorAll('input,select,textarea')) if (!field.reportValidity()) return false;
-    return true;
-  }
-  next.addEventListener('click',()=>{ if (validate(panels[step])) showStep(step+1); });
-  back.addEventListener('click',()=>{ if (step===0) location.hash='dobroty'; else showStep(step-1); });
-  form.addEventListener('input',()=>{persist();refresh();});
-  form.addEventListener('change',refresh);
-  form.addEventListener('submit',event=>{
-    if (step===2 && canCheckout(totals()) && validate(first) && validate(second)) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (!canCheckout(totals())) {
-      feedback(limitMessage);
-      return;
-    }
-    if (step<2 && validate(panels[step])) showStep(step+1);
-  },true);
-  window.addEventListener('hashchange',route);
-  document.body.classList.add('cart-enhanced');
-  inputs[0]?.dispatchEvent(new Event('input',{bubbles:true}));
-  route();
-})();
-</script><meta name="chlebell-preview" content="true"><style>.ch-footer {
+.basket-icon{width:2.25rem;height:2.25rem;object-fit:contain}.cart-open{display:inline-flex;align-items:center;gap:.5rem}.cart-enhanced .shop-nav-link{display:none}
+</style><meta name="chlebell-preview" content="true"><style>.ch-footer {
   background: #461f19;
   color: #fff7ed;
   padding: clamp(2.5rem, 5vw, 4.5rem) 0;
@@ -940,6 +505,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
 @media(max-width: 360px) {
   .ch-footer-grid { grid-template-columns: 1fr; }
 }
+
 </style><style>/* Chlebell motion layer: entrance, scroll reveal, hover and dialog transitions.
    Everything is decorative and switches off for visitors who prefer reduced motion. */
 :root {
@@ -1083,7 +649,506 @@ dialog .close { z-index: 2; }
 .food-info summary { cursor: pointer; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
 .food-info p { margin-top: .4rem; }
 .payment-note { font-size: .88rem; opacity: .8; }
-</style><script>// Chlebell motion layer: scroll reveal, add-to-cart feedback and animated dialog closing.
+
+</style><meta name="robots" content="noindex,nofollow,noarchive"></head>
+<body class="shop-page" data-lang="en">
+<header class="header wrap chlebell-menu">
+  <a class="brand" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html"><img class="original-logo" src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a>
+  <nav class="site-nav" aria-label="Main navigation">
+  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#nabidka">Products</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#pribeh">Our story</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#kontakt">Find us</a></nav>
+  <div class="header-actions"><div class="flag-switch" role="group" aria-label="Language">
+  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html" lang="cs" hreflang="cs" aria-label="Česky" title="Česky"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"></path><path fill="#d7141a" d="M0 10h30v10H0z"></path><path fill="#11457e" d="m0 0 15 10L0 20z"></path></svg></a>
+  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html" lang="en" hreflang="en" aria-label="English" title="English" aria-current="true"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#16356c" d="M0 0h30v20H0z"></path><path stroke="#fff" stroke-width="4" d="m0 0 30 20m0-20L0 20"></path><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20m0-20L0 20"></path><path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"></path><path stroke="#c8102e" stroke-width="3.4" d="M15 0v20M0 10h30"></path></svg></a>
+  </div><a class="button button-small shop-nav-link" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html" aria-current="page">Shop</a></div>
+  </header><main class="shop-main">
+<div class="shop-hero">
+    <div class="shop-hero-inner wrap">
+    <div class="shop-hero-type"><p class="eyebrow">BAKED IN ROŽNOV</p>
+    <h1>Fresh from<br><em><small>our</small> oven.</em></h1>
+    <p>Pick what we bake for you.</p>
+    <a class="button button-dark" href="#dobroty">Explore the bakes</a></div>
+    <div class="shop-hero-art"><span class="shop-burst" aria-hidden="true"></span><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/hero.webp" width="625" height="490" alt="Cranberry orange loaf"><span class="shop-stamp">Baked by hand</span></div>
+    </div>
+    <div class="shop-ribbon" aria-hidden="true"><span>SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA  ✦  SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA  ✦  SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA  ✦  SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA</span></div></div><aside class="shop-notice shop-preview-note wrap"><strong>Shop preview</strong><p>Prices and capacity are for demonstration. Try the basket, baking dates and delivery. No orders or payments are submitted.</p></aside><form action="#checkout" class="checkout wrap" id="checkout">
+<section class="shop-products" id="dobroty"><div class="product-heading">
+    <span class="crumb" aria-hidden="true">✷</span><h2>What are you <em>having?</em></h2></div>
+    <div class="shop-filters" role="group" aria-label="Filter products">
+      <button type="button" data-category-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-category-filter="loaf" aria-pressed="false">Sweet loaves</button>
+      <button type="button" data-category-filter="treat" aria-pressed="false">Brownies and cookies</button>
+      <button type="button" data-category-filter="granola" aria-pressed="false">Granola</button>
+    </div><div class="basket-grid">
+  <article class="basket-item" id="lemon" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/lemon.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Lemon poppy seed</h2><div class="variant-list"><label class="variant" id="lemon-small"><span><strong class="variant-name">Small · 375 g</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[1]" data-price="14500" data-bread="1" aria-label="Lemon poppy seed, Small"></label><label class="variant" id="lemon-large"><span><strong class="variant-name">Large · 675 g</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[2]" data-price="18900" data-bread="1" aria-label="Lemon poppy seed, Large"></label></div></div></article><article class="basket-item" id="banana" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/banana.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Banana</h2><div class="variant-list"><label class="variant" id="banana-small"><span><strong class="variant-name">Small · 400 g</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[3]" data-price="14500" data-bread="1" aria-label="Banana, Small"></label><label class="variant" id="banana-large"><span><strong class="variant-name">Large · 750 g</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[4]" data-price="18900" data-bread="1" aria-label="Banana, Large"></label></div></div></article><article class="basket-item" id="pumpkin" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/pumpkin.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Pumpkin</h2><div class="variant-list"><label class="variant" id="pumpkin-small"><span><strong class="variant-name">Small · 375 g</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[5]" data-price="14500" data-bread="1" aria-label="Pumpkin, Small"></label><label class="variant" id="pumpkin-large"><span><strong class="variant-name">Large · 700 g</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[6]" data-price="18900" data-bread="1" aria-label="Pumpkin, Large"></label></div></div></article><article class="basket-item" id="quince" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/quince.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Quince</h2><div class="variant-list"><label class="variant" id="quince-small"><span><strong class="variant-name">Small · 325 g</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[7]" data-price="14500" data-bread="1" aria-label="Quince, Small"></label><label class="variant" id="quince-large"><span><strong class="variant-name">Large · 575 g</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[8]" data-price="18900" data-bread="1" aria-label="Quince, Large"></label></div></div></article><article class="basket-item" id="zucchini" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/zucchini.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Zucchini</h2><div class="variant-list"><label class="variant" id="zucchini-small"><span><strong class="variant-name">Small · 325 g</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[9]" data-price="14500" data-bread="1" aria-label="Zucchini, Small"></label><label class="variant" id="zucchini-large"><span><strong class="variant-name">Large · 575 g</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[10]" data-price="18900" data-bread="1" aria-label="Zucchini, Large"></label></div></div></article><article class="basket-item" id="carrot" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/carrot.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Carrot</h2><div class="variant-list"><label class="variant" id="carrot-small"><span><strong class="variant-name">Small · 375 g</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[11]" data-price="14500" data-bread="1" aria-label="Carrot, Small"></label><label class="variant" id="carrot-large"><span><strong class="variant-name">Large · 650 g</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[12]" data-price="18900" data-bread="1" aria-label="Carrot, Large"></label></div></div></article><article class="basket-item" id="cranberry" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/cranberry.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Cranberry orange</h2><div class="variant-list"><label class="variant" id="cranberry-small"><span><strong class="variant-name">Small · 350 g</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[13]" data-price="14500" data-bread="1" aria-label="Cranberry orange, Small"></label><label class="variant" id="cranberry-large"><span><strong class="variant-name">Large · 700 g</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[14]" data-price="18900" data-bread="1" aria-label="Cranberry orange, Large"></label></div></div></article><article class="basket-item" id="choc" data-category="treat"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/choc.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Chocolate chip cookies</h2><div class="variant-list"><label class="variant" id="choc-choice"><span><strong class="variant-name">270 g</strong><small>139 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[15]" data-price="13900" data-bread="0" aria-label="Chocolate chip cookies, 270 g"></label></div></div></article><article class="basket-item" id="oat" data-category="treat"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/oat.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Oatmeal cookies</h2><div class="variant-list"><label class="variant" id="oat-choice"><span><strong class="variant-name">270 g</strong><small>139 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[16]" data-price="13900" data-bread="0" aria-label="Oatmeal cookies, 270 g"></label></div></div></article><article class="basket-item" id="brownie" data-category="treat"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/brownie.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Brownies</h2><div class="variant-list"><label class="variant" id="brownie-choice"><span><strong class="variant-name">280 g</strong><small>165 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[17]" data-price="16500" data-bread="0" aria-label="Brownies, 280 g"></label></div></div></article><article class="basket-item" id="granola" data-category="granola"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/granola.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Paleo granola</h2><div class="variant-list"><label class="variant" id="granola-choice"><span><strong class="variant-name">500 g</strong><small>195 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[18]" data-price="19500" data-bread="0" aria-label="Paleo granola, 500 g"></label></div></div></article></div>
+</section><section class="checkout-panel" aria-labelledby="checkout-heading">
+<h2 id="checkout-heading">Your order</h2>
+<label>Baking date<select name="date" required><option value="">Choose a date</option>
+</select></label>
+<p id="date-info" role="status">Loaf capacity is shared across the week. We close in January and August.</p>
+<label>Collection or delivery<select name="delivery"><option value="pickup" data-fee="0" selected>Collection in Rožnov · 0 CZK</option><option value="packeta" data-fee="7900">Packeta · box or collection point · 79 CZK</option><option value="home" data-fee="12900">Packeta · home delivery · 129 CZK</option></select></label>
+<p class="preview-field-note">Example customer details</p><div class="checkout-fields">
+<label>Full name<input autocomplete="name" maxlength="120" value="Alex Novák" data-example="name" readonly></label>
+<label>E-mail<input type="email" autocomplete="email" maxlength="254" value="alex@example.com" data-example="email" readonly></label>
+<label data-field="phone">Phone (required for Packeta)<input type="tel" autocomplete="tel" maxlength="45" value="+420 000 000 000" data-example="phone" readonly></label>
+<div data-field="point"><div class="packeta-selection"><button type="button" id="demo-packeta-open" class="button button-outline">Choose a box or pickup point</button><p id="demo-packeta-selected" role="status">No pickup point selected.</p><input type="text" hidden readonly aria-label="Selected point" data-example="point"></div></div>
+<label data-field="address">Street address, city and postcode in Czechia<textarea autocomplete="street-address" maxlength="250" rows="2" data-example="address" readonly>Vzorová 1, 756 61 Rožnov</textarea></label>
+</div>
+<p class="shop-total">Total <output id="total">0 CZK</output></p>
+<button class="button button-dark" type="button" id="preview-summary-button">Preview order summary</button>
+<div id="preview-summary" class="shop-notice" role="status" hidden></div></section>
+</form>
+</main>
+<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a><p>Mgr. Hana Bellová <span>·</span> Business ID 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Visit the bakery</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Shopping and privacy"><p class="ch-footer-heading">Shopping and privacy</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/terms.html">Terms and conditions</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/privacy.html">Privacy notice</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/cookies.html">Cookie policy</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/complaints-and-withdrawal.html">Complaints and withdrawal</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/delivery-and-payment.html">Delivery and payment</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/withdrawal.html">Withdraw from contract here</a></li><li><button type="button" data-privacy-open>Cookie settings</button></li></ul></nav></div></footer>
+<dialog class="point-dialog" id="demo-packeta" aria-labelledby="point-title"><div class="dialog-copy">
+  <h2 id="point-title">Pickup point</h2>
+  <p>Example selection. Live checkout will open the official Packeta map.</p>
+  <div class="point-options"><button type="button" data-point="Example Z-BOX · Rožnov pod Radhoštěm">Example Z-BOX<span>Rožnov pod Radhoštěm</span></button>
+  <button type="button" data-point="Example pickup point · Valašské Meziříčí">Example pickup point<span>Valašské Meziříčí</span></button></div>
+  <form method="dialog"><button class="button button-outline">Close</button></form></div></dialog><script>const bakingDate = document.querySelector('#checkout [name="date"]');
+const previewEnglish = document.documentElement.lang === 'en';
+const previewLocale = previewEnglish ? 'en-GB' : 'cs-CZ';
+const todayInPrague = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit'
+}).formatToParts(new Date());
+const dayParts = Object.fromEntries(todayInPrague.map(({ type, value }) => [type, value]));
+const start = Date.UTC(Number(dayParts.year), Number(dayParts.month) - 1, Number(dayParts.day));
+const dateLabel = new Intl.DateTimeFormat(previewLocale, {
+  weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
+});
+const oneDay = 86_400_000;
+let firstWeek;
+
+for (let offset = 1; offset <= 112; offset++) {
+  const day = new Date(start + offset * oneDay);
+  const weekday = day.getUTCDay();
+  const month = day.getUTCMonth();
+  if (![1, 4, 5].includes(weekday) || [0, 7].includes(month)) continue;
+
+  const monday = day.getTime() - (weekday - 1) * oneDay;
+  firstWeek ??= monday;
+  const weekIndex = (monday - firstWeek) / (7 * oneDay);
+  const available = weekIndex === 0 ? 0 : weekIndex === 1 ? 8 : 20;
+  const status = previewEnglish
+    ? available ? `${available} loaf spaces left` : 'loaves sold out'
+    : available ? `volná kapacita: ${available} ks` : 'chlebíčky vyprodány';
+  const option = new Option(`${dateLabel.format(day)} · ${status}`, day.toISOString().slice(0, 10));
+  option.dataset.remaining = available;
+  bakingDate.add(option);
+}
+
+</script><script>const checkout = document.querySelector("#checkout");
+if (checkout) {
+  const date = checkout.elements.date;
+  const delivery = checkout.elements.delivery;
+  const quantities = [...checkout.querySelectorAll("[data-price]")];
+  const en = document.body.dataset.lang === "en";
+  const money = new Intl.NumberFormat(en ? "en-CZ" : "cs-CZ", { style: "currency", currency: "CZK" });
+
+  function recalculate() {
+    let pieces = 0;
+    let loaves = 0;
+    let total = Number(delivery.selectedOptions[0].dataset.fee);
+    for (const quantity of quantities) {
+      const count = Number(quantity.value) || 0;
+      pieces += count;
+      loaves += count * Number(quantity.dataset.bread);
+      total += count * Number(quantity.dataset.price);
+    }
+    document.querySelector("#total").value = money.format((pieces ? total : 0) / 100);
+    for (const field of checkout.querySelectorAll("[data-field]")) {
+      const kind = field.dataset.field;
+      const required = kind === "phone" ? delivery.value !== "pickup" : kind === "point" ? delivery.value === "packeta" : delivery.value === "home";
+      field.hidden = !required;
+      const input = field.querySelector("input, textarea");
+      if (!input.readOnly) input.required = required;
+    }
+    const selected = date.value;
+    for (const option of [...date.options].slice(1)) {
+      const remaining = Number(option.dataset.remaining);
+      // Full weeks stay open for cookies, brownies and granola.
+      option.disabled = remaining < loaves;
+    }
+    if (selected && date.selectedOptions[0]?.disabled) date.value = "";
+    const next = [...date.options].slice(1).find(option => !option.disabled);
+    document.querySelector("#date-info").textContent = next
+      ? (en ? "First available baking date: " : "První dostupný termín pečení: ") + next.textContent.split(" · ")[0]
+      : en ? "There is no date with enough capacity for this quantity." : "Pro toto množství není dostupný termín.";
+    date.setCustomValidity(next ? "" : (en ? "Reduce the number of loaves." : "Snižte počet chlebíčků."));
+  }
+
+  checkout.addEventListener("input", recalculate);
+  checkout.addEventListener("change", recalculate);
+  recalculate();
+}
+
+</script><script>const previewForm = document.querySelector('#checkout');
+const previewSummary = document.querySelector('#preview-summary');
+const previewButton = document.querySelector('#preview-summary-button');
+const previewItems = [...previewForm.querySelectorAll('[data-price]')];
+function clearPreview() {
+  previewSummary.hidden = true;
+  previewItems[0]?.setCustomValidity('');
+}
+
+function showPreview() {
+  if (!previewItems.some(item => Number(item.value) > 0)) {
+    previewItems[0]?.setCustomValidity(previewEnglish ? 'Pick at least one product.' : 'Vyberte alespoň jeden produkt.');
+  }
+  if (!previewForm.reportValidity()) return;
+
+  if (previewForm.elements.delivery.value === 'packeta' && !pointName.value) {
+    pointStatus.textContent = previewEnglish ? 'Select a pickup point to continue.' : 'Pro pokračování vyberte výdejní místo.';
+    pointOpener.focus();
+    return;
+  }
+  const date = bakingDate.selectedOptions[0].textContent.split(' · ')[0];
+  const delivery = previewForm.elements.delivery.selectedOptions[0].textContent;
+  const total = document.querySelector('#total').value;
+  const title = document.createElement('strong');
+  title.textContent = previewEnglish ? 'Example order summary' : 'Ukázkový souhrn objednávky';
+  const details = document.createElement('p');
+  const point = previewForm.elements.delivery.value === 'packeta' ? ` · ${pointName.value}` : '';
+  details.textContent = `${date} · ${delivery}${point} · ${previewEnglish ? 'Total' : 'Celkem'} ${total}`;
+  const list = document.createElement('ul');
+  for (const item of previewItems) {
+    if (!(Number(item.value) > 0)) continue;
+    const card = item.closest('.basket-item');
+    const row = document.createElement('li');
+    row.textContent = `${item.value} × ${card.querySelector('h2').textContent} · ${item.closest('.variant').querySelector('.variant-name').textContent}`;
+    list.append(row);
+  }
+  const message = document.createElement('p');
+  message.textContent = previewEnglish ? 'This order was not sent.' : 'Objednávka se neodeslala.';
+  previewSummary.replaceChildren(title, details, list, message);
+  previewSummary.hidden = false;
+}
+
+previewForm.addEventListener('input', clearPreview);
+previewForm.addEventListener('change', clearPreview);
+previewForm.addEventListener('submit', event => {
+  event.preventDefault();
+  showPreview();
+});
+previewButton.addEventListener('click', showPreview);
+clearPreview();
+
+const pointDialog = document.querySelector('#demo-packeta');
+const pointName = document.querySelector('[data-example="point"]');
+const pointStatus = document.querySelector('#demo-packeta-selected');
+const pointOpener = document.querySelector('#demo-packeta-open');
+pointOpener.addEventListener('click', () => pointDialog.showModal());
+for (const button of pointDialog.querySelectorAll('[data-point]')) {
+  button.addEventListener('click', () => {
+    pointName.value = button.dataset.point;
+    pointStatus.textContent = pointName.value;
+    pointDialog.close();
+    clearPreview();
+    pointOpener.focus();
+  });
+}
+for (const filter of document.querySelectorAll('[data-category-filter]')) {
+  filter.addEventListener('click', () => {
+    const category = filter.dataset.categoryFilter;
+    for (const option of document.querySelectorAll('[data-category-filter]')) {
+      option.setAttribute('aria-pressed', String(option === filter));
+    }
+    for (const card of document.querySelectorAll('.basket-item')) {
+      card.hidden = category !== 'all' && card.dataset.category !== category;
+    }
+  });
+}
+
+</script><script>(() => {
+  const form = document.querySelector('#checkout');
+  if (!form) return;
+  const english = document.documentElement.lang === 'en';
+  const t = (cs, en) => english ? en : cs;
+  const price = new Intl.NumberFormat(t('cs-CZ','en-GB'), {style:'currency',currency:'CZK'});
+  const key = 'chlebell-cart-v1';
+  const itemLimit = 20;
+  const inputs = [...form.querySelectorAll('input[data-price]')];
+  const purchase = form.querySelector('.checkout-panel');
+  const catalog = form.querySelector('.shop-products');
+  const date = form.elements.date;
+  const delivery = form.elements.delivery;
+  const header = document.querySelector('.header-actions');
+  const create = (tag, css, text) => {
+    const element = document.createElement(tag);
+    if (css) element.className = css;
+    if (text) element.textContent = text;
+    return element;
+  };
+  const button = (text, css='button button-dark') => {
+    const element = create('button',css,text);
+    element.type = 'button';
+    return element;
+  };
+  const products = inputs.map(input => {
+    const card = input.closest('.basket-item');
+    return {input, key:input.name, bread:input.dataset.bread==='1', cost:Number(input.dataset.price),
+      title:card.querySelector('h2').textContent, variant:input.closest('label').querySelector('.variant-name').textContent,
+      image:card.querySelector('img')?.getAttribute('src')};
+  });
+  const count = product => Number(product.input.value) || 0;
+  const totals = () => products.reduce((sum, p) => {
+    const n = count(p);
+    sum.items += n; sum.breads += p.bread ? n : 0; sum.cost += n * p.cost;
+    return sum;
+  },{items:0,breads:0,cost:0});
+  function restore() {
+    if (form.dataset.restore === 'server') return;
+    try {
+      const stored = JSON.parse(localStorage.getItem(key) || '{}');
+      // Keep previous baskets intact so customers can choose which items to remove.
+      for (const p of products) {
+        p.input.value = Math.max(0,Math.min(Number(p.input.max),Math.floor(Number(stored[p.key]) || 0)));
+      }
+    } catch {}
+  }
+  function persist() {
+    try { localStorage.setItem(key,JSON.stringify(Object.fromEntries(products.filter(p=>count(p)).map(p=>[p.key,count(p)])))); }
+    catch {}
+  }
+  const limitMessage = t('Maximálně 20 kusů na objednávku.','Maximum 20 items per order.');
+  const canCheckout = info => info.items > 0 && info.items <= itemLimit;
+  restore();
+
+  const bag = button('', 'button button-small cart-open');
+  header.append(bag);
+  const floating = button('', 'button button-dark cart-float');
+  document.body.append(floating);
+  const live = create('div','shop-feedback');
+  live.setAttribute('role','status');
+  document.body.append(live);
+  let feedbackTimer;
+  function feedback(message) {
+    live.textContent = message;
+    if (cart.open) cartStatus.textContent = message;
+    live.classList.add('is-visible');
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => live.classList.remove('is-visible'),3500);
+  }
+
+  const cart = create('dialog','cart-dialog');
+  cart.setAttribute('aria-labelledby','basket-title');
+  const cartHead = create('div','cart-head');
+  const heading = create('h2','',t('Košík','Cart'));
+  heading.id = 'basket-title';
+  const close = button('×', 'cart-close');
+  close.setAttribute('aria-label',t('Zavřít košík','Close cart'));
+  cartHead.append(heading,close);
+  const cartItems = create('div','cart-items');
+  const cartFoot = create('div','cart-foot');
+  const cartTotal = create('strong','cart-total');
+  const checkout = button(t('Přejít k pokladně','Go to checkout'));
+  const cartCount = create('p','cart-count');
+  const cartStatus = create('p','cart-status');
+  cartStatus.setAttribute('role','status');
+  cartFoot.append(cartCount,cartStatus,cartTotal,checkout);
+  cart.append(cartHead,cartItems,cartFoot);
+  document.body.append(cart);
+  close.addEventListener('click',()=>cart.close());
+
+  const review = create('aside','checkout-review');
+  const reviewHeading = create('h2','',t('Přehled objednávky','Order summary'));
+  const reviewItems = create('ul','checkout-review-items');
+  const reviewTotal = create('strong','');
+  const edit = button(t('Upravit košík','Edit cart'),'button button-outline');
+  review.append(reviewHeading,reviewItems,reviewTotal,edit);
+  purchase.after(review);
+  const originalTitle = purchase.querySelector('h2');
+  if (originalTitle) originalTitle.textContent = t('Pokladna','Checkout');
+
+  const first = create('section','checkout-step');
+  const second = create('section','checkout-step');
+  const third = create('section','checkout-step');
+  const panels = [first,second,third];
+  const stepNames = [t('Termín a doprava','Baking & delivery'),t('Kontaktní údaje','Contact details'),t('Kontrola objednávky','Review & payment')];
+  const navigation = create('ol','checkout-progress');
+  for (const title of stepNames) navigation.append(create('li','',title));
+  if (originalTitle) originalTitle.after(navigation);
+  const finalButton = purchase.querySelector('#preview-summary-button,button[type="submit"]');
+  const finalSummary = purchase.querySelector('#preview-summary');
+  first.append(date.closest('label'),purchase.querySelector('#date-info'),delivery.closest('label'));
+  const fields = purchase.querySelector('.checkout-fields');
+  for (const name of ['point','address']) {
+    const group = purchase.querySelector(`[data-field="${name}"]`);
+    if (group) first.append(group);
+  }
+  const exampleNote = purchase.querySelector('.preview-field-note');
+  if (exampleNote) second.append(exampleNote);
+  second.append(fields);
+  const consent = purchase.querySelector('.terms-check');
+  if (consent) third.append(consent);
+  const totalOutput = purchase.querySelector('.shop-total');
+  if (totalOutput) third.append(totalOutput);
+  const confirmedDetails = create('p','confirmed-details');
+  third.prepend(confirmedDetails);
+  if (finalButton) third.append(finalButton);
+  const paymentNote = purchase.querySelector('.payment-note');
+  if (paymentNote) third.append(paymentNote);
+  if (finalSummary) third.append(finalSummary);
+  for (const panel of panels) purchase.append(panel);
+  const stepControls = create('div','checkout-step-actions');
+  const back = button(t('Zpět','Back'),'button button-outline');
+  const next = button(t('Pokračovat','Continue'));
+  stepControls.append(back,next);
+  purchase.append(stepControls);
+  let step = 0;
+
+  function refresh() {
+    const info = totals();
+    bag.textContent = t('Košík','Cart') + ' (' + info.items + ')';
+    const icon = create('img','basket-icon'); icon.src='https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/cart-bakery.png'; icon.alt=''; icon.width=36; icon.height=36; bag.prepend(icon);
+    floating.textContent = t('Košík','Cart') + ' · ' + price.format(info.cost/100);
+    floating.hidden = !info.items || location.hash==='#pokladna';
+    const cartScroll = cartItems.scrollTop;
+    cartItems.replaceChildren();
+    reviewItems.replaceChildren();
+    if (!info.items) cartItems.append(create('p','',t('Košík je prázdný.','Your cart is empty.')));
+    for (const product of products.filter(p=>count(p))) {
+      const row = create('article','cart-line');
+      if (product.image) {
+        const image = create('img','');
+        image.src = product.image;
+        image.alt = '';
+        row.append(image);
+      }
+      const desc = create('div','cart-product-name');
+      desc.append(create('strong','',product.title),create('span','',product.variant));
+      const controls = create('div','cart-quantity');
+      const minus = button('−','quantity-control');
+      const plus = button('+','quantity-control');
+      minus.setAttribute('aria-label',t('Odebrat ','Remove ')+product.title+' '+product.variant);
+      plus.setAttribute('aria-label',t('Přidat ','Add ')+product.title+' '+product.variant);
+      minus.addEventListener('click',()=>change(product,-1,minus));
+      plus.addEventListener('click',()=>change(product,1,plus));
+      controls.append(minus,create('span','',String(count(product))),plus);
+      row.append(desc,controls,create('strong','cart-price',price.format(product.cost*count(product)/100)));
+      cartItems.append(row);
+      reviewItems.append(create('li','',count(product)+' × '+product.title+' · '+product.variant));
+    }
+    const fee = info.items ? Number(delivery.selectedOptions[0].dataset.fee) : 0;
+    cartItems.scrollTop = cartScroll;
+    cartCount.textContent = info.items
+      ? t('Kusů celkem: ','Total items: ') + info.items + ' / ' + itemLimit + t(' · Z toho chlebíčky: ',' · Of which loaves: ') + info.breads
+      : '';
+    const excess = info.items - itemLimit;
+    cartStatus.textContent = excess>0
+      ? t('Snižte množství alespoň o ','Remove at least ') + excess + t(' ks. Maximum je 20.',' item(s). The limit is 20.')
+      : '';
+    cartTotal.textContent = t('Mezisoučet','Subtotal')+' '+price.format(info.cost/100);
+    reviewTotal.textContent = t('Celkem s dopravou','Total with delivery')+' '+price.format((info.cost+fee)/100);
+    checkout.disabled = !canCheckout(info);
+    next.disabled = !canCheckout(info);
+    if (finalButton && finalButton.type==='button') finalButton.disabled = !canCheckout(info);
+    date.setCustomValidity('');
+    for (const option of [...date.options].slice(1)) {
+      const capacity = Number(option.dataset.remaining);
+      option.disabled = capacity<info.breads;
+    }
+    if (date.selectedOptions[0]?.disabled) date.value = '';
+  }
+  function change(product, diff, restoreFocus) {
+    const current = count(product);
+    const info = totals();
+    if (diff>0 && (info.items>=itemLimit || current>=Number(product.input.max))) {
+      feedback(info.items>=itemLimit ? limitMessage : t('Dosáhli jste maximálního množství této položky.','You reached the maximum quantity for this item.'));
+      return;
+    }
+    product.input.value = Math.max(0,current+diff);
+    product.input.dispatchEvent(new Event('input',{bubbles:true}));
+    if (restoreFocus && cart.open) {
+      const replacement = [...cartItems.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===restoreFocus.getAttribute('aria-label'));
+      (replacement || close).focus({preventScroll:true});
+    }
+    if (diff>0 && !cart.open) feedback(t('V košíku: ','Added: ')+product.title+' · '+product.variant);
+  }
+  for (const product of products) {
+    product.input.type = 'hidden';
+    const add = button(t('Do košíku','Add to cart'),'add-to-basket');
+    add.setAttribute('aria-label',t('Do košíku: ','Add to cart: ')+product.title+' · '+product.variant);
+    add.addEventListener('click',()=>change(product,1));
+    product.input.after(add);
+  }
+  function showCart() {
+    refresh();
+    cart.showModal();
+    cartItems.scrollTop = 0;
+    close.focus({preventScroll:true});
+  }
+  for (const trigger of [bag,floating,edit]) trigger.addEventListener('click',showCart);
+  function showStep(number, focus = true) {
+    step = number;
+    panels.forEach((panel,i)=>panel.hidden=i!==step);
+    [...navigation.children].forEach((node,i)=>{
+      node.classList.toggle('step-current',i===step);
+      if (i===step) node.setAttribute('aria-current','step');
+      else node.removeAttribute('aria-current');
+    });
+    next.hidden = step===panels.length-1;
+    back.textContent = step===0 ? t('Zpět k nabídce','Back to products') : t('Zpět','Back');
+    if (step===2) {
+      const selectedDate=date.selectedOptions[0]?.textContent.split(' · ')[0];
+      const selectedDelivery=delivery.selectedOptions[0].textContent;
+      confirmedDetails.textContent = [selectedDate,selectedDelivery].filter(Boolean).join(' · ');
+    }
+    if (focus && originalTitle) {
+      originalTitle.tabIndex=-1;
+      originalTitle.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+  }
+  function route() {
+    let active = location.hash==='#pokladna' && totals().items>0;
+    if (form.dataset.restore==='server' && totals().items>0 && !location.hash) {
+      history.replaceState(null,'','#pokladna');
+      active=true;
+    }
+    document.body.classList.toggle('checkout-active',active);
+    catalog.hidden = active;
+    purchase.hidden = !active;
+    review.hidden = !active;
+    if (active) showStep(0);
+    refresh();
+  }
+  checkout.addEventListener('click',()=>{
+    if (!canCheckout(totals())) return;
+    cart.close();
+    location.hash='pokladna';
+  });
+  function validate(panel) {
+    if (panel===first && delivery.value==='packeta') {
+      const selected = form.querySelector('#packeta-point-id,[data-example="point"]');
+      if (!selected?.value) {
+        feedback(t('Vyberte box nebo výdejní místo.','Select a box or pickup point.'));
+        form.querySelector('#packeta-open,#demo-packeta-open')?.focus();
+        return false;
+      }
+    }
+    for (const field of panel.querySelectorAll('input,select,textarea')) if (!field.reportValidity()) return false;
+    return true;
+  }
+  next.addEventListener('click',()=>{ if (validate(panels[step])) showStep(step+1); });
+  back.addEventListener('click',()=>{ if (step===0) location.href=document.documentElement.lang==='en' ? (document.querySelector('meta[name="chlebell-preview"]') ? 'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#vsechny-dobroty' : '/?lang=en#vsechny-dobroty') : '/#vsechny-dobroty'; else showStep(step-1); });
+  form.addEventListener('input',()=>{persist();refresh();});
+  form.addEventListener('change',refresh);
+  form.addEventListener('submit',event=>{
+    if (step===2 && canCheckout(totals()) && validate(first) && validate(second)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!canCheckout(totals())) {
+      feedback(limitMessage);
+      return;
+    }
+    if (step<2 && validate(panels[step])) showStep(step+1);
+  },true);
+  window.addEventListener('hashchange',route);
+  document.body.classList.add('cart-enhanced');
+  inputs[0]?.dispatchEvent(new Event('input',{bubbles:true}));
+  route();
+})();
+
+</script><script>// Chlebell motion layer: scroll reveal, add-to-cart feedback and animated dialog closing.
 (() => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
@@ -1182,60 +1247,8 @@ dialog .close { z-index: 2; }
     });
   }
 })();
-</script><meta name="robots" content="noindex,nofollow,noarchive"></head>
-<body class="shop-page" data-lang="en">
-<header class="header wrap chlebell-menu">
-  <a class="brand" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html"><img class="original-logo" src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a>
-  <nav class="site-nav" aria-label="Main navigation">
-  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#nabidka">Products</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#pribeh">Our story</a><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html#kontakt">Find us</a></nav>
-  <div class="header-actions"><div class="flag-switch" role="group" aria-label="Language">
-  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html" lang="cs" hreflang="cs" aria-label="Česky" title="Česky"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"></path><path fill="#d7141a" d="M0 10h30v10H0z"></path><path fill="#11457e" d="m0 0 15 10L0 20z"></path></svg></a>
-  <a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html" lang="en" hreflang="en" aria-label="English" title="English" aria-current="true"><svg viewbox="0 0 30 20" aria-hidden="true"><path fill="#16356c" d="M0 0h30v20H0z"></path><path stroke="#fff" stroke-width="4" d="m0 0 30 20m0-20L0 20"></path><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20m0-20L0 20"></path><path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"></path><path stroke="#c8102e" stroke-width="3.4" d="M15 0v20M0 10h30"></path></svg></a>
-  </div><a class="button button-small shop-nav-link" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html" aria-current="page">Shop</a></div>
-  </header><main class="shop-main">
-<div class="shop-hero">
-    <div class="shop-hero-inner wrap">
-    <div class="shop-hero-type"><p class="eyebrow">BAKED IN ROŽNOV</p>
-    <h1>Fresh from<br><em><small>our</small> oven.</em></h1>
-    <p>Pick what we bake for you.</p>
-    <a class="button button-dark" href="#dobroty">Explore the bakes</a></div>
-    <div class="shop-hero-art"><span class="shop-burst" aria-hidden="true"></span><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/hero.webp" width="625" height="490" alt="Cranberry orange loaf"><span class="shop-stamp">Baked by hand</span></div>
-    </div>
-    <div class="shop-ribbon" aria-hidden="true"><span>SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA  ✦  SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA  ✦  SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA  ✦  SWEET LOAVES  ✦  BROWNIES  ✦  COOKIES  ✦  GRANOLA</span></div></div><aside class="shop-notice shop-preview-note wrap"><strong>Shop preview</strong><p>Prices and capacity are for demonstration. Try the basket, baking dates and delivery. No orders or payments are submitted.</p></aside><form action="#checkout" class="checkout wrap" id="checkout">
-<section class="shop-products" id="dobroty"><div class="product-heading">
-    <span class="crumb" aria-hidden="true">✷</span><h2>What are you <em>having?</em></h2></div>
-    <div class="shop-filters" role="group" aria-label="Filter products">
-      <button type="button" data-category-filter="all" aria-pressed="true">All</button>
-      <button type="button" data-category-filter="loaf" aria-pressed="false">Sweet loaves</button>
-      <button type="button" data-category-filter="treat" aria-pressed="false">Brownies and cookies</button>
-      <button type="button" data-category-filter="granola" aria-pressed="false">Granola</button>
-    </div><div class="basket-grid">
-  <article class="basket-item" id="lemon" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/lemon.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Lemon poppy seed</h2><div class="variant-list"><label class="variant" id="lemon-small"><span><strong class="variant-name">Small</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[1]" data-price="14500" data-bread="1" aria-label="Lemon poppy seed, Small"></label><label class="variant" id="lemon-large"><span><strong class="variant-name">Large</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[2]" data-price="18900" data-bread="1" aria-label="Lemon poppy seed, Large"></label></div></div></article><article class="basket-item" id="banana" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/banana.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Banana</h2><div class="variant-list"><label class="variant" id="banana-small"><span><strong class="variant-name">Small</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[3]" data-price="14500" data-bread="1" aria-label="Banana, Small"></label><label class="variant" id="banana-large"><span><strong class="variant-name">Large</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[4]" data-price="18900" data-bread="1" aria-label="Banana, Large"></label></div></div></article><article class="basket-item" id="pumpkin" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/pumpkin.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Pumpkin</h2><div class="variant-list"><label class="variant" id="pumpkin-small"><span><strong class="variant-name">Small</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[5]" data-price="14500" data-bread="1" aria-label="Pumpkin, Small"></label><label class="variant" id="pumpkin-large"><span><strong class="variant-name">Large</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[6]" data-price="18900" data-bread="1" aria-label="Pumpkin, Large"></label></div></div></article><article class="basket-item" id="quince" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/quince.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Quince</h2><div class="variant-list"><label class="variant" id="quince-small"><span><strong class="variant-name">Small</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[7]" data-price="14500" data-bread="1" aria-label="Quince, Small"></label><label class="variant" id="quince-large"><span><strong class="variant-name">Large</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[8]" data-price="18900" data-bread="1" aria-label="Quince, Large"></label></div></div></article><article class="basket-item" id="zucchini" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/zucchini.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Zucchini</h2><div class="variant-list"><label class="variant" id="zucchini-small"><span><strong class="variant-name">Small</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[9]" data-price="14500" data-bread="1" aria-label="Zucchini, Small"></label><label class="variant" id="zucchini-large"><span><strong class="variant-name">Large</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[10]" data-price="18900" data-bread="1" aria-label="Zucchini, Large"></label></div></div></article><article class="basket-item" id="carrot" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/carrot.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Carrot</h2><div class="variant-list"><label class="variant" id="carrot-small"><span><strong class="variant-name">Small</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[11]" data-price="14500" data-bread="1" aria-label="Carrot, Small"></label><label class="variant" id="carrot-large"><span><strong class="variant-name">Large</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[12]" data-price="18900" data-bread="1" aria-label="Carrot, Large"></label></div></div></article><article class="basket-item" id="cranberry" data-category="loaf"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/cranberry.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Cranberry orange</h2><div class="variant-list"><label class="variant" id="cranberry-small"><span><strong class="variant-name">Small</strong><small>145 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[13]" data-price="14500" data-bread="1" aria-label="Cranberry orange, Small"></label><label class="variant" id="cranberry-large"><span><strong class="variant-name">Large</strong><small>189 CZK</small></span><input type="number" inputmode="numeric" min="0" max="20" step="1" value="0" name="qty[14]" data-price="18900" data-bread="1" aria-label="Cranberry orange, Large"></label></div></div></article><article class="basket-item" id="choc" data-category="treat"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/choc.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Chocolate chip cookies</h2><div class="variant-list"><label class="variant" id="choc-choice"><span><strong class="variant-name">270 g</strong><small>139 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[15]" data-price="13900" data-bread="0" aria-label="Chocolate chip cookies, 270 g"></label></div></div></article><article class="basket-item" id="oat" data-category="treat"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/oat.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Oatmeal cookies</h2><div class="variant-list"><label class="variant" id="oat-choice"><span><strong class="variant-name">270 g</strong><small>139 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[16]" data-price="13900" data-bread="0" aria-label="Oatmeal cookies, 270 g"></label></div></div></article><article class="basket-item" id="brownie" data-category="treat"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/brownie.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Brownies</h2><div class="variant-list"><label class="variant" id="brownie-choice"><span><strong class="variant-name">280 g</strong><small>165 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[17]" data-price="16500" data-bread="0" aria-label="Brownies, 280 g"></label></div></div></article><article class="basket-item" id="granola" data-category="granola"><div class="basket-art"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/granola.webp" alt="" loading="lazy" width="370" height="270">    </div><div class="basket-content"><h2>Paleo granola</h2><div class="variant-list"><label class="variant" id="granola-choice"><span><strong class="variant-name">500 g</strong><small>195 CZK</small></span><input type="number" inputmode="numeric" min="0" max="30" step="1" value="0" name="qty[18]" data-price="19500" data-bread="0" aria-label="Paleo granola, 500 g"></label></div></div></article></div>
-</section><section class="checkout-panel" aria-labelledby="checkout-heading">
-<h2 id="checkout-heading">Your order</h2>
-<label>Baking date<select name="date" required><option value="">Choose a date</option>
-</select></label>
-<p id="date-info" role="status">Loaf capacity is shared across the week. We close in January and August.</p>
-<label>Collection or delivery<select name="delivery"><option value="pickup" data-fee="0" selected>Collection in Rožnov · 0 CZK</option><option value="packeta" data-fee="7900">Packeta · box or collection point · 79 CZK</option><option value="home" data-fee="12900">Packeta · home delivery · 129 CZK</option></select></label>
-<p class="preview-field-note">Example customer details</p><div class="checkout-fields">
-<label>Full name<input autocomplete="name" maxlength="120" value="Alex Novák" data-example="name" readonly></label>
-<label>E-mail<input type="email" autocomplete="email" maxlength="254" value="alex@example.com" data-example="email" readonly></label>
-<label data-field="phone">Phone (required for Packeta)<input type="tel" autocomplete="tel" maxlength="45" value="+420 000 000 000" data-example="phone" readonly></label>
-<div data-field="point"><div class="packeta-selection"><button type="button" id="demo-packeta-open" class="button button-outline">Choose a box or pickup point</button><p id="demo-packeta-selected" role="status">No pickup point selected.</p><input type="text" hidden readonly aria-label="Selected point" data-example="point"></div></div>
-<label data-field="address">Street address, city and postcode in Czechia<textarea autocomplete="street-address" maxlength="250" rows="2" data-example="address" readonly>Vzorová 1, 756 61 Rožnov</textarea></label>
-</div>
-<p class="shop-total">Total <output id="total">0 CZK</output></p>
-<button class="button button-dark" type="button" id="preview-summary-button">Preview order summary</button>
-<div id="preview-summary" class="shop-notice" role="status" hidden></div></section>
-</form>
-</main>
-<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a><p>Mgr. Hana Bellová <span>·</span> Business ID 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Visit the bakery</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Shopping and privacy"><p class="ch-footer-heading">Shopping and privacy</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/terms.html">Terms and conditions</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/privacy.html">Privacy notice</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/cookies.html">Cookie policy</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/complaints-and-withdrawal.html">Complaints and withdrawal</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/delivery-and-payment.html">Delivery and payment</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/withdrawal.html">Withdraw from contract here</a></li><li><button type="button" data-privacy-open>Cookie settings</button></li></ul></nav></div></footer>
-<dialog class="point-dialog" id="demo-packeta" aria-labelledby="point-title"><div class="dialog-copy">
-  <h2 id="point-title">Pickup point</h2>
-  <p>Example selection. Live checkout will open the official Packeta map.</p>
-  <div class="point-options"><button type="button" data-point="Example Z-BOX · Rožnov pod Radhoštěm">Example Z-BOX<span>Rožnov pod Radhoštěm</span></button>
-  <button type="button" data-point="Example pickup point · Valašské Meziříčí">Example pickup point<span>Valašské Meziříčí</span></button></div>
-  <form method="dialog"><button class="button button-outline">Close</button></form></div></dialog><script>(()=>{const en=document.documentElement.lang==='en';let choice=false;
+
+</script><script>(()=>{const en=document.documentElement.lang==='en';let choice=false;
 const box=document.createElement('section');box.className='privacy-notice';box.hidden=true;document.body.append(box);
 function show(){box.innerHTML='<h2>'+(en?'Cookies and privacy':'Cookies a soukromí')+'</h2><p>'+(en?'Choose your cookie preferences. This demonstration does not collect visitor statistics.':'Vyberte si nastavení cookies. V tomto náhledu se statistiky návštěv neukládají.')+'</p><div class="privacy-actions"><button class="privacy-choice" data-select>'+(en?'Reject all':'Odmítnout vše')+'</button><button class="privacy-choice" data-select>'+(en?'Accept all':'Přijmout vše')+'</button></div>';box.hidden=false}
 box.addEventListener('click',e=>{if(e.target.closest('[data-select]')){choice=true;box.hidden=true}});
