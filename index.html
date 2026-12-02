@@ -561,7 +561,22 @@ dialog .close { z-index: 2; }
 
 
 .product-option-art[data-kind="small"]{clip-path:inset(0 12px 0 0)}
-</style><meta name="robots" content="noindex,nofollow,noarchive"></head>
+</style><meta name="robots" content="noindex,nofollow,noarchive"><style>/* Family portraits stay within the original story image column. */
+.family-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 1.2vw, 1rem); align-items: start; padding: 1rem 0; min-width: 0; }
+.family-portrait { margin: 0; padding: .45rem .45rem .8rem; background: var(--paper); border-radius: 16px; box-shadow: 0 8px 0 #4b201b24; transform: rotate(-4deg); }
+.family-portrait:nth-child(2) { margin-top: 2rem; transform: rotate(3deg); }
+.family-portrait:nth-child(3) { transform: rotate(-2deg); }
+.family-portrait img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 5; object-fit: cover; border-radius: 10px; }
+.family-portrait figcaption { padding: .75rem .15rem 0; text-align: center; }
+.family-portrait strong { display: block; font: 800 clamp(1rem, 1.7vw, 1.4rem)/1.2 var(--body); }
+.family-portrait span { display: block; margin-top: .3rem; font-size: .875rem; line-height: 1.35; }
+@media (max-width: 720px) {
+  .family-photos { max-width: 34rem; width: 100%; margin-inline: auto; gap: .6rem; padding: .5rem .3rem 1rem; }
+  .family-portrait { padding: .3rem .3rem .65rem; border-radius: 12px; }
+  .family-portrait img { border-radius: 8px; }
+  .family-portrait figcaption { padding-top: .6rem; }
+}
+</style></head>
 <body>
   <a class="skip" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-ui8#nabidka">Přeskočit na nabídku</a>
   <main id="nahoru">
@@ -614,7 +629,7 @@ dialog .close { z-index: 2; }
 
     <section class="story" id="pribeh" aria-labelledby="story-title">
       <div class="wrap story-inner">
-        <div class="story-photo"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/story.webp" alt="Sladké pečení z nabídky Chlebellu" width="900" height="650" loading="lazy"><span class="story-sticker">Z rodinné<br>kuchařky</span></div>
+        <div class="family-photos" role="group" aria-label="Rodinné recepty"><figure class="family-portrait"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/family-claire.webp" alt="Rodinná fotografie Claire" width="600" height="1000" loading="lazy" decoding="async"><figcaption><strong>Claire</strong><span>Brownies</span></figcaption></figure><figure class="family-portrait"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/family-maggie.webp" alt="Rodinná fotografie Maggie" width="600" height="1000" loading="lazy" decoding="async"><figcaption><strong>Maggie</strong><span>Mrkvový chlebíček</span></figcaption></figure><figure class="family-portrait"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/family-poppy.webp" alt="Rodinná fotografie Poppyho" width="600" height="1000" loading="lazy" decoding="async"><figcaption><strong>Poppy</strong><span>Ovesné sušenky</span></figcaption></figure></div>
         <div class="story-copy"><p class="eyebrow">NÁŠ PŘÍBĚH</p><h2 id="story-title">Rodinné recepty.<br><em>Rožnovská trouba.</em></h2><p>Za Chlebellem stojíme my, Jason a Hana Bellovi. Sladké chlebíčky jsme doma pekli dávno předtím, než vznikla pekárna. Na víkend, ke snídani i jako dárek rodině a přátelům. Když se po nich začalo pravidelně zaprašovat, rozhodli jsme se nabídnout je i vám.</p><p>Naše recepty pocházejí z amerického jihu a v Jasonově rodině se předávají po generace. Brownies jsou od prababičky Claire z Tampy, mrkvový chlebell od babičky Maggie a ovesné sušenky od pradědečka Poppyho. Postupně jsme recepty přizpůsobili českým surovinám.</p><p>Jason je historik a vysokoškolský učitel, který rád peče už od mládí. Hana do Chlebellu přinesla chuť vybudovat něco vlastního. V Rožnově pečeme ručně, po malých dávkách, tak jako doma pro sebe.</p></div>
       </div>
     </section>

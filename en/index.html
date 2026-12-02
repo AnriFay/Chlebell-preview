@@ -561,7 +561,22 @@ dialog .close { z-index: 2; }
 
 
 .product-option-art[data-kind="small"]{clip-path:inset(0 12px 0 0)}
-</style><meta name="robots" content="noindex,nofollow,noarchive"></head>
+</style><meta name="robots" content="noindex,nofollow,noarchive"><style>/* Family portraits stay within the original story image column. */
+.family-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 1.2vw, 1rem); align-items: start; padding: 1rem 0; min-width: 0; }
+.family-portrait { margin: 0; padding: .45rem .45rem .8rem; background: var(--paper); border-radius: 16px; box-shadow: 0 8px 0 #4b201b24; transform: rotate(-4deg); }
+.family-portrait:nth-child(2) { margin-top: 2rem; transform: rotate(3deg); }
+.family-portrait:nth-child(3) { transform: rotate(-2deg); }
+.family-portrait img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 5; object-fit: cover; border-radius: 10px; }
+.family-portrait figcaption { padding: .75rem .15rem 0; text-align: center; }
+.family-portrait strong { display: block; font: 800 clamp(1rem, 1.7vw, 1.4rem)/1.2 var(--body); }
+.family-portrait span { display: block; margin-top: .3rem; font-size: .875rem; line-height: 1.35; }
+@media (max-width: 720px) {
+  .family-photos { max-width: 34rem; width: 100%; margin-inline: auto; gap: .6rem; padding: .5rem .3rem 1rem; }
+  .family-portrait { padding: .3rem .3rem .65rem; border-radius: 12px; }
+  .family-portrait img { border-radius: 8px; }
+  .family-portrait figcaption { padding-top: .6rem; }
+}
+</style></head>
 <body>
   <a class="skip" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html?v=chlebell-ui8#nabidka">Skip to products</a>
   <main id="nahoru">
@@ -614,7 +629,7 @@ dialog .close { z-index: 2; }
 
     <section class="story" id="pribeh" aria-labelledby="story-title">
       <div class="wrap story-inner">
-        <div class="story-photo"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/story.webp" alt="Sweet bakes from Chlebell" width="900" height="650" loading="lazy"><span class="story-sticker">From the family<br>cookbook</span></div>
+        <div class="family-photos" role="group" aria-label="Family recipes"><figure class="family-portrait"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/family-claire.webp" alt="Family photograph of Claire" width="600" height="1000" loading="lazy" decoding="async"><figcaption><strong>Claire</strong><span>Brownies</span></figcaption></figure><figure class="family-portrait"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/family-maggie.webp" alt="Family photograph of Maggie" width="600" height="1000" loading="lazy" decoding="async"><figcaption><strong>Maggie</strong><span>Carrot loaf</span></figcaption></figure><figure class="family-portrait"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/family-poppy.webp" alt="Family photograph of Poppy" width="600" height="1000" loading="lazy" decoding="async"><figcaption><strong>Poppy</strong><span>Oatmeal cookies</span></figcaption></figure></div>
         <div class="story-copy"><p class="eyebrow">OUR STORY</p><h2 id="story-title">Family recipes.<br><em>A Rožnov oven.</em></h2><p>We’re Jason and Hana Bell, the family behind Chlebell. Long before we opened the bakery, we baked sweet loaves at home for weekend breakfasts and as gifts for family and friends. When people kept coming back for more, we decided to share them with you too.</p><p>Our recipes come from the American South and have been passed down through Jason’s family. Our brownies come from great-grandma Claire in Tampa, our carrot loaf from grandma Maggie, and our oatmeal cookies from great-grandfather Poppy. Over time, we adapted the recipes to Czech ingredients.</p><p>Jason is a historian and university teacher who has loved baking since he was young. Hana wanted to build something of her own. Here in Rožnov, we bake by hand in small batches, just as we do for our own family.</p></div>
       </div>
     </section>
