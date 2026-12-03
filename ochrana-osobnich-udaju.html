@@ -763,6 +763,23 @@ dialog .close { z-index: 2; }
 .baking-calendar-grid>button:not(:disabled):hover{background:var(--yellow);color:var(--brown)}
 .baking-calendar-note{font-size:.8rem;line-height:1.4;margin:.8rem 0 0}.baking-calendar-selected{display:block;font-size:.875rem;margin:.75rem 0 0;font-weight:800}
 @media(max-width:600px){.billing-fields{grid-template-columns:1fr}.checkout-review-items .checkout-summary-line{grid-template-columns:28px minmax(0,1fr) auto}.checkout-summary-line>.product-option-art{width:28px;height:28px}.checkout-summary-line .quantity-control{width:40px;height:44px}.checkout-summary-line .quantity-input{height:44px}.checkout-summary-name{grid-column:2/4}.summary-line-price{grid-row:2;grid-column:3;justify-self:end}.baking-calendar{padding:.65rem}.baking-calendar-grid{gap:.1rem}}
+/* Delivery choices follow the existing illustrated size selector. */
+.delivery-choices{padding:0;margin:0;border:0;min-width:0}.delivery-choices legend{font-weight:800;margin-bottom:.75rem}
+.delivery-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.checkout-panel .delivery-option{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;padding:.75rem .4rem;border:1.5px solid #4b201b35;border-radius:14px;cursor:pointer;background:var(--paper)}
+.delivery-option:has(input:checked){border-color:var(--brown);background:var(--peach-light);box-shadow:0 0 0 1px var(--brown)}
+.delivery-option:has(input:focus-visible){outline:3px solid var(--orange);outline-offset:3px}.delivery-option:has(input:disabled){opacity:.5;cursor:default}
+.delivery-option>input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+.delivery-art{width:64px;height:64px;object-fit:contain;display:block}.delivery-option-copy{display:grid;gap:.3rem;line-height:1.3}.delivery-option-copy strong{font-size:.875rem}.delivery-option-copy small{font-size:.75rem;font-weight:400}.delivery-option-copy b{font-size:.875rem;margin-top:.2rem}
+.shipping-address-block{grid-column:1/-1;border-top:1px solid #4b201b25;padding-top:1.25rem}.shipping-address-block h3{font-size:1.1rem;margin:0 0 1rem}
+.checkout-panel .same-address-check{display:flex;align-items:center;gap:.65rem;font-size:.95rem;cursor:pointer}.same-address-check input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.shipping-address-collapse{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .25s ease,margin .35s ease;margin-top:0}
+.shipping-address-inner{overflow:hidden;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.is-expanded>.shipping-address-collapse{grid-template-rows:1fr;opacity:1;margin-top:1.25rem}
+.added-quantity{display:flex;align-items:center;gap:.35rem;margin:.5rem 0 1.25rem}.added-quantity .quantity-control{width:44px;height:44px;border:1px solid #4b201b65;border-radius:50%;background:var(--peach-light);color:var(--brown);font:800 1.2rem var(--body)}.added-quantity .quantity-control:hover{background:var(--yellow)}.added-quantity .quantity-control:disabled{opacity:.45}.added-line-total{margin-left:auto;font-size:1rem}
+.checkout-summary-line>.product-option-art[data-kind="small"],.home-cart-line>.product-option-art[data-kind="small"],.cart-line>.product-option-art[data-kind="small"]{background-size:500% 333.333%;background-position:8% 20%;clip-path:none}
+@media(max-width:600px){.delivery-options{gap:.4rem}.checkout-panel .delivery-option{padding:.65rem .25rem;gap:.4rem}.delivery-art{width:52px;height:52px}.delivery-option-copy strong{font-size:.8125rem}.delivery-option-copy small{font-size:.6875rem}.delivery-option-copy b{font-size:.8125rem}.shipping-address-inner{grid-template-columns:1fr}.added-quantity{margin-bottom:1rem}}
+@media(prefers-reduced-motion:reduce){.shipping-address-collapse{transition:none}}
 </style><meta name="robots" content="noindex,nofollow,noarchive"></head>
 <body class="legal-page"><header class="header wrap chlebell-menu">
   <a class="brand" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/index.html?v=chlebell-ux1"><img class="original-logo" src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a>
@@ -821,19 +838,25 @@ dialog .close { z-index: 2; }
 })();
 </script><script>(() => {
  let saved;try{saved=JSON.parse(localStorage.getItem('chlebell-preview-catalog-v1')||'{}')}catch{return}
- const data=document.querySelector('#catalog-data');
+ const english=document.documentElement.lang==='en',lang=english?'en':'cs',data=document.querySelector('#catalog-data');
  if(data){
   const products=JSON.parse(data.textContent);
   for(const [key,p] of Object.entries(products)){
-   const display=saved.display?.[key];
+   const display=saved.display?.[key],meta=saved.products?.[key];
    if(display&&Number.isInteger(display.order)&&display.order>=0&&display.order<=9999){p.sort_order=display.order;p.bestseller=display.bestseller===true}
-   for(const v of p.variants){const price=saved.prices?.[v.sku];if(Number.isInteger(price)&&price>0&&price<10000000)v.price=price}
+   if(meta){p.name=meta['name_'+lang]||p.name;p.photo=meta.photo??p.photo;}
+   p.variants=p.variants.filter(v=>saved.variants?.[v.sku]?.active!==false);
+   for(const v of p.variants){const price=saved.prices?.[v.sku],variant=saved.variants?.[v.sku];if(Number.isInteger(price)&&price>=0&&price<10000000)v.price=price;if(variant)v.size=variant['size_'+lang]||v.size;if(meta)v.details=meta['details_'+lang]??v.details;}
+   if(!p.variants.length)delete products[key];
   }
   data.textContent=JSON.stringify(Object.fromEntries(Object.entries(products).sort((a,b)=>a[1].sort_order-b[1].sort_order)));
  }
  for(const field of document.querySelectorAll('#checkout input[data-price]')){
-  const sku=field.closest('label').id.replace(/-choice$/,'');const price=saved.prices?.[sku];
-  if(Number.isInteger(price)&&price>0&&price<10000000){field.dataset.price=price;field.closest('label').querySelector('small').textContent=(price/100)+' CZK'}
+  const card=field.closest('.basket-item'),label=field.closest('label'),sku=label.id.replace(/-choice$/,''),price=saved.prices?.[sku],variant=saved.variants?.[sku],key=field.dataset.bread==='1'?sku.replace(/-(small|large)$/,''):sku,meta=saved.products?.[key];
+  if(variant?.active===false){label.remove();if(!card.querySelector('input[data-price]'))card.remove();continue;}
+  if(Number.isInteger(price)&&price>=0&&price<10000000){field.dataset.price=price;label.querySelector('small').textContent=price?(price/100)+(english?' CZK':' Kč'):(english?'Price on request':'Cena na dotaz');if(!price){label.remove();if(!card.querySelector('input[data-price]'))card.remove();continue;}}
+  if(variant)label.querySelector('.variant-name').textContent=variant['size_'+lang]||label.querySelector('.variant-name').textContent;
+  if(meta){card.querySelector('h2').textContent=meta['name_'+lang]||card.querySelector('h2').textContent;}
  }
 })();
 </script>

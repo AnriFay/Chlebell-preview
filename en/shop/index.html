@@ -813,6 +813,23 @@ dialog .close { z-index: 2; }
 .baking-calendar-grid>button:not(:disabled):hover{background:var(--yellow);color:var(--brown)}
 .baking-calendar-note{font-size:.8rem;line-height:1.4;margin:.8rem 0 0}.baking-calendar-selected{display:block;font-size:.875rem;margin:.75rem 0 0;font-weight:800}
 @media(max-width:600px){.billing-fields{grid-template-columns:1fr}.checkout-review-items .checkout-summary-line{grid-template-columns:28px minmax(0,1fr) auto}.checkout-summary-line>.product-option-art{width:28px;height:28px}.checkout-summary-line .quantity-control{width:40px;height:44px}.checkout-summary-line .quantity-input{height:44px}.checkout-summary-name{grid-column:2/4}.summary-line-price{grid-row:2;grid-column:3;justify-self:end}.baking-calendar{padding:.65rem}.baking-calendar-grid{gap:.1rem}}
+/* Delivery choices follow the existing illustrated size selector. */
+.delivery-choices{padding:0;margin:0;border:0;min-width:0}.delivery-choices legend{font-weight:800;margin-bottom:.75rem}
+.delivery-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.checkout-panel .delivery-option{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;padding:.75rem .4rem;border:1.5px solid #4b201b35;border-radius:14px;cursor:pointer;background:var(--paper)}
+.delivery-option:has(input:checked){border-color:var(--brown);background:var(--peach-light);box-shadow:0 0 0 1px var(--brown)}
+.delivery-option:has(input:focus-visible){outline:3px solid var(--orange);outline-offset:3px}.delivery-option:has(input:disabled){opacity:.5;cursor:default}
+.delivery-option>input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+.delivery-art{width:64px;height:64px;object-fit:contain;display:block}.delivery-option-copy{display:grid;gap:.3rem;line-height:1.3}.delivery-option-copy strong{font-size:.875rem}.delivery-option-copy small{font-size:.75rem;font-weight:400}.delivery-option-copy b{font-size:.875rem;margin-top:.2rem}
+.shipping-address-block{grid-column:1/-1;border-top:1px solid #4b201b25;padding-top:1.25rem}.shipping-address-block h3{font-size:1.1rem;margin:0 0 1rem}
+.checkout-panel .same-address-check{display:flex;align-items:center;gap:.65rem;font-size:.95rem;cursor:pointer}.same-address-check input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.shipping-address-collapse{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .25s ease,margin .35s ease;margin-top:0}
+.shipping-address-inner{overflow:hidden;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.is-expanded>.shipping-address-collapse{grid-template-rows:1fr;opacity:1;margin-top:1.25rem}
+.added-quantity{display:flex;align-items:center;gap:.35rem;margin:.5rem 0 1.25rem}.added-quantity .quantity-control{width:44px;height:44px;border:1px solid #4b201b65;border-radius:50%;background:var(--peach-light);color:var(--brown);font:800 1.2rem var(--body)}.added-quantity .quantity-control:hover{background:var(--yellow)}.added-quantity .quantity-control:disabled{opacity:.45}.added-line-total{margin-left:auto;font-size:1rem}
+.checkout-summary-line>.product-option-art[data-kind="small"],.home-cart-line>.product-option-art[data-kind="small"],.cart-line>.product-option-art[data-kind="small"]{background-size:500% 333.333%;background-position:8% 20%;clip-path:none}
+@media(max-width:600px){.delivery-options{gap:.4rem}.checkout-panel .delivery-option{padding:.65rem .25rem;gap:.4rem}.delivery-art{width:52px;height:52px}.delivery-option-copy strong{font-size:.8125rem}.delivery-option-copy small{font-size:.6875rem}.delivery-option-copy b{font-size:.8125rem}.shipping-address-inner{grid-template-columns:1fr}.added-quantity{margin-bottom:1rem}}
+@media(prefers-reduced-motion:reduce){.shipping-address-collapse{transition:none}}
 </style><meta name="robots" content="noindex,nofollow,noarchive"></head>
 <body class="shop-page checkout-only" data-lang="en">
 <header class="header wrap chlebell-menu">
@@ -853,8 +870,7 @@ dialog .close { z-index: 2; }
 <label>E-mail<input type="email" autocomplete="email" maxlength="254" value="alex@example.com" data-example="email" name="email" required></label>
 <label data-field="phone">Phone<input type="tel" autocomplete="tel" maxlength="45" value="+420 000 000 000" data-example="phone" required="" name="phone"></label>
 <div data-field="point"><div class="packeta-selection"><button type="button" id="demo-packeta-open" class="button button-outline">Choose a box or pickup point</button><p id="demo-packeta-selected" role="status">No pickup point selected.</p><input type="text" hidden readonly aria-label="Selected point" data-example="point"></div></div>
-<label data-field="address">Street address, city and postcode in Czechia<textarea autocomplete="street-address" maxlength="250" rows="2" data-example="address" readonly>Vzorová 1, 756 61 Rožnov</textarea></label>
-<fieldset class="billing-fields"><legend>Billing address</legend><label>Street and house number<input name="billing_street" autocomplete="billing address-line1" maxlength="150" required=""></label><label>City<input name="billing_city" autocomplete="billing address-level2" maxlength="150" required=""></label><label>Postcode<input name="billing_zip" autocomplete="billing postal-code" maxlength="150" required=""></label><label>Country<input name="billing_country" autocomplete="billing country-name" maxlength="150" required="" value="Czechia"></label><label>Company (optional)<input name="billing_company" autocomplete="billing organization" maxlength="150"></label><label>Business ID (optional)<input name="billing_ico" autocomplete="off" maxlength="150"></label></fieldset></div>
+<div data-field="address" class="home-address"><label>Street<input name="street" autocomplete="shipping address-line1" maxlength="100"></label><label>House number<input name="house_number" autocomplete="shipping address-line2" maxlength="100"></label><label>City<input name="city" autocomplete="shipping address-level2" maxlength="100"></label><label>Postcode<input name="zip" autocomplete="shipping postal-code" maxlength="100"></label></div><fieldset class="billing-fields"><legend>Billing address</legend><label>Street<input name="billing_street" autocomplete="billing address-line1" maxlength="150" required=""></label><label>House number<input name="billing_house_number" autocomplete="billing address-line2" required="required" maxlength="30"></label><label>City<input name="billing_city" autocomplete="billing address-level2" maxlength="150" required=""></label><label>Postcode<input name="billing_zip" autocomplete="billing postal-code" maxlength="150" required=""></label><label>Country<input name="billing_country" autocomplete="billing country-name" maxlength="150" required="" value="Czechia"></label><label>Company (optional)<input name="billing_company" autocomplete="billing organization" maxlength="150"></label><label>Business ID (optional)<input name="billing_ico" autocomplete="off" maxlength="150"></label></fieldset></div>
 <p class="shop-total">Total <output id="total">0 CZK</output></p>
 <button class="button button-dark" type="button" id="preview-summary-button">Preview order summary</button>
 <div id="preview-summary" class="shop-notice" role="status" hidden></div></section>
@@ -894,19 +910,25 @@ dialog .close { z-index: 2; }
 })();
 </script><script>(() => {
  let saved;try{saved=JSON.parse(localStorage.getItem('chlebell-preview-catalog-v1')||'{}')}catch{return}
- const data=document.querySelector('#catalog-data');
+ const english=document.documentElement.lang==='en',lang=english?'en':'cs',data=document.querySelector('#catalog-data');
  if(data){
   const products=JSON.parse(data.textContent);
   for(const [key,p] of Object.entries(products)){
-   const display=saved.display?.[key];
+   const display=saved.display?.[key],meta=saved.products?.[key];
    if(display&&Number.isInteger(display.order)&&display.order>=0&&display.order<=9999){p.sort_order=display.order;p.bestseller=display.bestseller===true}
-   for(const v of p.variants){const price=saved.prices?.[v.sku];if(Number.isInteger(price)&&price>0&&price<10000000)v.price=price}
+   if(meta){p.name=meta['name_'+lang]||p.name;p.photo=meta.photo??p.photo;}
+   p.variants=p.variants.filter(v=>saved.variants?.[v.sku]?.active!==false);
+   for(const v of p.variants){const price=saved.prices?.[v.sku],variant=saved.variants?.[v.sku];if(Number.isInteger(price)&&price>=0&&price<10000000)v.price=price;if(variant)v.size=variant['size_'+lang]||v.size;if(meta)v.details=meta['details_'+lang]??v.details;}
+   if(!p.variants.length)delete products[key];
   }
   data.textContent=JSON.stringify(Object.fromEntries(Object.entries(products).sort((a,b)=>a[1].sort_order-b[1].sort_order)));
  }
  for(const field of document.querySelectorAll('#checkout input[data-price]')){
-  const sku=field.closest('label').id.replace(/-choice$/,'');const price=saved.prices?.[sku];
-  if(Number.isInteger(price)&&price>0&&price<10000000){field.dataset.price=price;field.closest('label').querySelector('small').textContent=(price/100)+' CZK'}
+  const card=field.closest('.basket-item'),label=field.closest('label'),sku=label.id.replace(/-choice$/,''),price=saved.prices?.[sku],variant=saved.variants?.[sku],key=field.dataset.bread==='1'?sku.replace(/-(small|large)$/,''):sku,meta=saved.products?.[key];
+  if(variant?.active===false){label.remove();if(!card.querySelector('input[data-price]'))card.remove();continue;}
+  if(Number.isInteger(price)&&price>=0&&price<10000000){field.dataset.price=price;label.querySelector('small').textContent=price?(price/100)+(english?' CZK':' Kč'):(english?'Price on request':'Cena na dotaz');if(!price){label.remove();if(!card.querySelector('input[data-price]'))card.remove();continue;}}
+  if(variant)label.querySelector('.variant-name').textContent=variant['size_'+lang]||label.querySelector('.variant-name').textContent;
+  if(meta){card.querySelector('h2').textContent=meta['name_'+lang]||card.querySelector('h2').textContent;}
  }
 })();
 </script><script>const bakingDate = document.querySelector('#checkout [name="date"]');
@@ -922,6 +944,7 @@ const dateLabel = new Intl.DateTimeFormat(previewLocale, {
 });
 const oneDay = 86_400_000;
 let firstWeek;
+let configuredCapacity=20;try{const saved=Number(localStorage.getItem('chlebell-preview-capacity-v1'));if(Number.isInteger(saved)&&saved>=1&&saved<=200)configuredCapacity=saved;}catch{}
 
 for (let offset = 1; offset <= 112; offset++) {
   const day = new Date(start + offset * oneDay);
@@ -932,7 +955,7 @@ for (let offset = 1; offset <= 112; offset++) {
   const monday = day.getTime() - (weekday - 1) * oneDay;
   firstWeek ??= monday;
   const weekIndex = (monday - firstWeek) / (7 * oneDay);
-  const available = weekIndex === 0 ? 0 : weekIndex === 1 ? 8 : 20;
+  const available = weekIndex === 0 ? 0 : weekIndex === 1 ? Math.max(0,configuredCapacity-12) : configuredCapacity;
   const status = previewEnglish
     ? available ? `${available} loaf spaces left` : 'loaves sold out'
     : available ? `volná kapacita: ${available} ks` : 'chlebíčky vyprodány';
@@ -1179,13 +1202,40 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
   const finalSummary = purchase.querySelector('#preview-summary');
   first.append(date.closest('label'),purchase.querySelector('#date-info'),delivery.closest('label'));
   const fields = purchase.querySelector('.checkout-fields');
-  for (const name of ['point','address']) {
+  for (const name of ['point']) {
     const group = purchase.querySelector(`[data-field="${name}"]`);
     if (group) first.append(group);
   }
   const exampleNote = purchase.querySelector('.preview-field-note');
   if (exampleNote) second.append(exampleNote);
   second.append(fields);
+  const deliveryLabel=delivery.closest('label'),deliveryChoices=create('fieldset','delivery-choices');
+  deliveryChoices.append(create('legend','',t('Převzetí nebo doprava','Collection or delivery')));
+  const deliveryGrid=create('div','delivery-options');deliveryChoices.append(deliveryGrid);deliveryLabel.after(deliveryChoices);deliveryLabel.hidden=true;
+  const deliveryCopy={pickup:[t('Osobní odběr','Collection'),t('V pekárně v Rožnově','At our bakery')],packeta:[t('Výdejní místo','Pickup point'),t('Zásilkovna nebo box','Packeta or locker')],home:[t('Domů','Home delivery'),t('Na vaši adresu','To your address')]};
+  for(const key of ['pickup','packeta','home']){
+    const option=[...delivery.options].find(o=>o.value===key),label=create('label','delivery-option'),input=create('input');input.type='radio';input.name='delivery_choice';input.value=key;input.disabled=!option;
+    const img=create('img','delivery-art');img.src=key==='pickup'?'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/delivery-pickup.webp':key==='packeta'?'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/delivery-packeta.webp':'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/delivery-home.webp';img.alt='';img.width=64;img.height=64;
+    const copy=create('span','delivery-option-copy');copy.append(create('strong','',deliveryCopy[key][0]),create('small','',deliveryCopy[key][1]),create('b','',option?price.format(Number(option.dataset.fee)/100):t('Nedostupné','Unavailable')));
+    label.append(input,img,copy);input.addEventListener('change',()=>{if(input.checked&&option){delivery.value=key;delivery.dispatchEvent(new Event('change',{bubbles:true}));}});deliveryGrid.append(label);
+  }
+  const address=form.querySelector('[data-field="address"]');
+  let shippingBlock=null,sameAddress=null;
+  if(address){
+    address.removeAttribute('data-field');address.classList.add('shipping-address-inner');
+    shippingBlock=create('section','shipping-address-block');const heading=create('h3','',t('Dodací adresa','Delivery address'));const label=create('label','same-address-check');
+    sameAddress=form.querySelector('[name="address_same"]')||create('input');sameAddress.type='checkbox';sameAddress.name='address_same';sameAddress.value='yes';if(!sameAddress.isConnected)sameAddress.checked=true;
+    label.append(sameAddress,create('span','',t('Stejná jako fakturační','Same as billing address')));
+    const collapse=create('div','shipping-address-collapse');collapse.append(address);shippingBlock.append(heading,label,collapse);fields.append(shippingBlock);
+  }
+  function syncDeliveryUI(){
+    for(const input of deliveryGrid.querySelectorAll('input'))input.checked=input.value===delivery.value;
+    if(!shippingBlock)return;
+    const active=delivery.value==='home',expanded=active&&!sameAddress.checked;shippingBlock.hidden=!active;shippingBlock.classList.toggle('is-expanded',expanded);address.inert=!expanded;
+    for(const input of address.querySelectorAll('input,textarea,select')){input.disabled=!expanded;input.required=expanded;}
+  }
+  sameAddress?.addEventListener('change',syncDeliveryUI);
+
   const consent = purchase.querySelector('.terms-check');
   if (consent) third.append(consent);
   const totalOutput = purchase.querySelector('.shop-total');
@@ -1211,7 +1261,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
   previousMonth.setAttribute('aria-label',t('Předchozí měsíc','Previous month'));nextMonth.setAttribute('aria-label',t('Další měsíc','Next month'));
   calendarHead.append(previousMonth,monthTitle,nextMonth);
   const calendarGrid=create('div','baking-calendar-grid'),calendarSelected=create('output','baking-calendar-selected');calendarSelected.setAttribute('aria-live','polite');
-  calendar.append(calendarHead,calendarGrid,create('p','baking-calendar-note',t('Barevně jsou dostupné dny pečení. Kapacita se řídí počtem chlebíčků v košíku.','Coloured dates are available baking days. Availability depends on the number of loaves in your cart.')),calendarSelected);
+  calendar.append(calendarHead,calendarGrid,calendarSelected);
   calendarLabel.append(calendar);date.hidden=true;
   const dateOptions=()=>[...date.options].slice(1);
   const monthOf=value=>value.slice(0,7);
@@ -1291,6 +1341,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
     }
     if (date.selectedOptions[0]?.disabled) date.value = '';
     renderBakingCalendar();
+    syncDeliveryUI();
   }
   function change(product, diff, restoreFocus) {
     const current = count(product);
