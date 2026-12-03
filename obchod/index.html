@@ -1222,7 +1222,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
   const address=fields.querySelector('[data-field="address"]');
   let shippingBlock=null,sameAddress=null;
   if(address){
-    address.removeAttribute('data-field');address.classList.add('shipping-address-inner');
+    address.removeAttribute('data-field');address.hidden=false;address.classList.add('shipping-address-inner');
     shippingBlock=create('section','shipping-address-block');const heading=create('h3','',t('Dodací adresa','Delivery address'));const label=create('label','same-address-check');
     sameAddress=form.querySelector('[name="address_same"]')||create('input');sameAddress.type='checkbox';sameAddress.name='address_same';sameAddress.value='yes';if(!sameAddress.isConnected)sameAddress.checked=form.dataset.restore==='server'?form.dataset.addressSame==='yes':true;
     label.append(sameAddress,create('span','',t('Stejná jako fakturační','Same as billing address')));
