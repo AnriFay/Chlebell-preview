@@ -576,6 +576,11 @@ dialog .close { z-index: 2; }
   .family-portrait img { border-radius: 8px; }
   .family-portrait figcaption { padding-top: .6rem; }
 }
+</style><style>
+.catalog-card .catalog-loaf-placeholder { display: grid; place-items: center; width: 100%; aspect-ratio: 1.38; background: var(--paper); border-radius: 16px 16px 0 0; }
+.catalog-loaf-placeholder .product-option-art { width: 160px; height: 160px; margin: 0; }
+</style><style>
+#product-image[hidden] { display: none; }
 </style></head>
 <body>
   <a class="skip" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html?v=chlebell-ui8#nabidka">Skip to products</a>
@@ -661,7 +666,7 @@ dialog .close { z-index: 2; }
     <img id="product-image" src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/lemon.webp" alt="" width="720" height="530">
     <div class="dialog-copy"><h2 id="product-title"></h2><p id="product-description"></p><a class="button" id="product-order" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html?v=chlebell-ui8#vsechny-dobroty">Shop this product</a></div>
   </dialog>
-<div id="catalog-data" hidden="">{"lemon": {"name": "Lemon poppy seed", "sku": "lemon-small", "photo": "lemon.webp", "category": "loaf", "variants": [{"key": "qty[1]", "sku": "lemon-small", "price": 14500, "size": "Small · 375 g", "details": ""}, {"key": "qty[2]", "sku": "lemon-large", "price": 18900, "size": "Large · 675 g", "details": ""}]}, "banana": {"name": "Banana", "sku": "banana-small", "photo": "banana.webp", "category": "loaf", "variants": [{"key": "qty[3]", "sku": "banana-small", "price": 14500, "size": "Small · 400 g", "details": ""}, {"key": "qty[4]", "sku": "banana-large", "price": 18900, "size": "Large · 750 g", "details": ""}]}, "pumpkin": {"name": "Pumpkin", "sku": "pumpkin-small", "photo": "pumpkin.webp", "category": "loaf", "variants": [{"key": "qty[5]", "sku": "pumpkin-small", "price": 14500, "size": "Small · 375 g", "details": ""}, {"key": "qty[6]", "sku": "pumpkin-large", "price": 18900, "size": "Large · 700 g", "details": ""}]}, "quince": {"name": "Quince", "sku": "quince-small", "photo": "quince.webp", "category": "loaf", "variants": [{"key": "qty[7]", "sku": "quince-small", "price": 14500, "size": "Small · 325 g", "details": ""}, {"key": "qty[8]", "sku": "quince-large", "price": 18900, "size": "Large · 575 g", "details": ""}]}, "zucchini": {"name": "Zucchini", "sku": "zucchini-small", "photo": "zucchini.webp", "category": "loaf", "variants": [{"key": "qty[9]", "sku": "zucchini-small", "price": 14500, "size": "Small · 325 g", "details": ""}, {"key": "qty[10]", "sku": "zucchini-large", "price": 18900, "size": "Large · 575 g", "details": ""}]}, "carrot": {"name": "Carrot", "sku": "carrot-small", "photo": "carrot.webp", "category": "loaf", "variants": [{"key": "qty[11]", "sku": "carrot-small", "price": 14500, "size": "Small · 375 g", "details": ""}, {"key": "qty[12]", "sku": "carrot-large", "price": 18900, "size": "Large · 650 g", "details": ""}]}, "cranberry": {"name": "Cranberry orange", "sku": "cranberry-small", "photo": "cranberry.webp", "category": "loaf", "variants": [{"key": "qty[13]", "sku": "cranberry-small", "price": 14500, "size": "Small · 350 g", "details": ""}, {"key": "qty[14]", "sku": "cranberry-large", "price": 18900, "size": "Large · 700 g", "details": ""}]}, "choc": {"name": "Chocolate chip cookies", "sku": "choc", "photo": "choc.webp", "category": "treat", "variants": [{"key": "qty[15]", "sku": "choc", "price": 13900, "size": "270 g", "details": ""}]}, "oat": {"name": "Oatmeal cookies", "sku": "oat", "photo": "oat.webp", "category": "treat", "variants": [{"key": "qty[16]", "sku": "oat", "price": 13900, "size": "270 g", "details": ""}]}, "brownie": {"name": "Brownies", "sku": "brownie", "photo": "brownie.webp", "category": "treat", "variants": [{"key": "qty[17]", "sku": "brownie", "price": 16500, "size": "280 g", "details": ""}]}, "granola": {"name": "Paleo granola", "sku": "granola", "photo": "granola.webp", "category": "granola", "variants": [{"key": "qty[18]", "sku": "granola", "price": 19500, "size": "500 g", "details": ""}]}}</div><script>(() => {
+<div id="catalog-data" hidden="">{"lemon": {"name": "Lemon poppy seed", "sku": "lemon-small", "photo": "lemon.webp", "category": "loaf", "variants": [{"key": "qty[1]", "sku": "lemon-small", "price": 14900, "size": "Small · 375 g", "details": ""}, {"key": "qty[2]", "sku": "lemon-large", "price": 19900, "size": "Large · 675 g", "details": ""}]}, "banana": {"name": "Banana", "sku": "banana-small", "photo": "banana.webp", "category": "loaf", "variants": [{"key": "qty[3]", "sku": "banana-small", "price": 14900, "size": "Small · 400 g", "details": ""}, {"key": "qty[4]", "sku": "banana-large", "price": 19900, "size": "Large · 750 g", "details": ""}]}, "pumpkin": {"name": "Pumpkin", "sku": "pumpkin-small", "photo": "pumpkin.webp", "category": "loaf", "variants": [{"key": "qty[5]", "sku": "pumpkin-small", "price": 14900, "size": "Small · 375 g", "details": ""}, {"key": "qty[6]", "sku": "pumpkin-large", "price": 19900, "size": "Large · 700 g", "details": ""}]}, "quince": {"name": "Quince", "sku": "quince-small", "photo": "quince.webp", "category": "loaf", "variants": [{"key": "qty[7]", "sku": "quince-small", "price": 14900, "size": "Small · 325 g", "details": ""}, {"key": "qty[8]", "sku": "quince-large", "price": 19900, "size": "Large · 575 g", "details": ""}]}, "zucchini": {"name": "Zucchini", "sku": "zucchini-small", "photo": "zucchini.webp", "category": "loaf", "variants": [{"key": "qty[9]", "sku": "zucchini-small", "price": 14900, "size": "Small · 325 g", "details": ""}, {"key": "qty[10]", "sku": "zucchini-large", "price": 19900, "size": "Large · 575 g", "details": ""}]}, "carrot": {"name": "Carrot", "sku": "carrot-small", "photo": "carrot.webp", "category": "loaf", "variants": [{"key": "qty[11]", "sku": "carrot-small", "price": 14900, "size": "Small · 375 g", "details": ""}, {"key": "qty[12]", "sku": "carrot-large", "price": 19900, "size": "Large · 650 g", "details": ""}]}, "cranberry": {"name": "Cranberry orange", "sku": "cranberry-small", "photo": "cranberry.webp", "category": "loaf", "variants": [{"key": "qty[13]", "sku": "cranberry-small", "price": 14900, "size": "Small · 350 g", "details": ""}, {"key": "qty[14]", "sku": "cranberry-large", "price": 19900, "size": "Large · 700 g", "details": ""}]}, "choc": {"name": "Chocolate chip cookies", "sku": "choc", "photo": "choc.webp", "category": "treat", "variants": [{"key": "qty[15]", "sku": "choc", "price": 15500, "size": "270 g", "details": ""}]}, "oat": {"name": "Oatmeal cookies", "sku": "oat", "photo": "oat.webp", "category": "treat", "variants": [{"key": "qty[16]", "sku": "oat", "price": 13900, "size": "270 g", "details": ""}]}, "brownie": {"name": "Brownies", "sku": "brownie", "photo": "brownie.webp", "category": "treat", "variants": [{"key": "qty[17]", "sku": "brownie", "price": 13500, "size": "280 g", "details": ""}]}, "granola": {"name": "Paleo granola", "sku": "granola", "photo": "granola.webp", "category": "granola", "variants": [{"key": "qty[18]", "sku": "granola", "price": 19900, "size": "500 g", "details": ""}]}, "apple": {"name": "Apple cinnamon", "sku": "apple-small", "photo": "", "category": "loaf", "variants": [{"key": "qty[19]", "sku": "apple-small", "price": 14900, "size": "Small", "details": ""}, {"key": "qty[20]", "sku": "apple-large", "price": 19900, "size": "Large", "details": ""}]}}</div><script>(() => {
   const source=new URLSearchParams(location.search).get('url');
   if(!source)return;
   let base;try{base=new URL(source);}catch{return;}
@@ -688,6 +693,7 @@ dialog .close { z-index: 2; }
   },true);
 })();
 </script><script>const czechDescriptions = {
+  apple: { name: "Jablko se skořicí", category: "loaf", description: "Jablečný chlebíček se skořicí." },
   lemon: { name: "Citrónovo-makový", category: "loaf", description: "Svěží citronové těsto s mákem a citronovo-pomerančovou polevou." },
   banana: { name: "Banánový", category: "loaf", description: "Zralé banány, opražené pekanové ořechy a banánová poleva. Po domluvě i bez polevy." },
   pumpkin: { name: "Dýňový", category: "loaf", description: "Vláčný chlebíček z pečené dýně s vlašskými ořechy a podzimním kořením." },
@@ -703,6 +709,7 @@ dialog .close { z-index: 2; }
 
 const en = document.documentElement.lang === "en";
 const englishDescriptions = {
+  apple: "Apple cinnamon loaf.",
   lemon: "Bright lemon and poppy seed with a citrus glaze.",
   banana: "Ripe bananas and toasted pecans, with or without banana glaze.",
   pumpkin: "Roasted pumpkin, walnuts and warming spices.",
@@ -748,6 +755,14 @@ for (const [key, product] of Object.entries(products)) {
   plus.textContent = "+";
   label.append(plus);
   if (product.photo) button.append(photo);
+  else if (product.category === "loaf") {
+    const placeholder = document.createElement("span");
+    placeholder.className = "catalog-loaf-placeholder";
+    placeholder.setAttribute("aria-hidden", "true");
+    const art = document.createElement("span");
+    art.className = "product-option-art"; art.dataset.kind = "large";
+    placeholder.append(art); button.append(placeholder);
+  }
   button.append(label);
   article.append(button);
   list.append(article);
