@@ -788,6 +788,31 @@ dialog .close { z-index: 2; }
  .checkout-review-items .checkout-summary-line{grid-template-columns:36px minmax(0,1fr)}.checkout-summary-name{grid-column:2}.checkout-summary-line>.product-option-art{width:36px;height:36px;grid-row:1/4}.summary-line-price{grid-column:2;grid-row:3;justify-self:end}
  .cart-line{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"thumb product" "thumb quantity" "thumb price";row-gap:.6rem}
 }
+
+/* Keep the small loaf inside its own sprite cell at every size. */
+.product-option-art[data-kind="small"]{clip-path:inset(0 13% 0 0)}
+/* Compact order rows, with all controls remaining easy to tap. */
+.checkout-review{gap:.75rem;padding:1.25rem}
+.checkout-review>h2{font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.05;margin:0 0 .4rem}
+.checkout-review-items{gap:0;margin:0}
+.checkout-review-items .checkout-summary-line{grid-template-columns:36px minmax(0,1fr) auto;gap:.25rem .55rem;padding:.65rem 0}
+.checkout-summary-line>.product-option-art{width:36px;height:36px;grid-row:1/3}
+.checkout-summary-name{line-height:1.25;font-size:.9rem}.checkout-summary-name span{margin:.15rem 0 0;font-size:.8rem}
+.checkout-summary-line>.cart-quantity{gap:.2rem}.checkout-summary-line .quantity-input{width:2.5rem;min-width:2.5rem;height:40px;font-size:.9rem}
+.checkout-summary-line .quantity-control{width:40px;height:40px}.summary-line-price{font-size:.875rem;grid-row:2;grid-column:3}
+.billing-fields{grid-column:1/-1;border:0;border-top:1px solid #4b201b25;padding:1.25rem 0 0;margin:.25rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.billing-fields legend{font-weight:800;padding:0 .5rem 0 0}.billing-fields .billing-wide{grid-column:1/-1}
+.baking-calendar{border:1px solid #4b201b40;border-radius:14px;padding:1rem;background:var(--paper)}
+.baking-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
+.baking-calendar-head button{width:44px;height:44px;padding:0;border:1px solid #4b201b40;border-radius:50%;background:transparent;color:var(--brown);font:800 1.3rem var(--body)}
+.baking-calendar-head strong{text-transform:capitalize;text-align:center}.baking-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem}
+.baking-calendar-grid>span{text-align:center;font-size:.8rem;padding:.35rem 0;color:#694439}
+.baking-calendar-grid>button{padding:.35rem 0;min-height:44px;border-radius:8px;border:1px solid #4b201b40;background:var(--peach-light);color:var(--brown);font:800 .95rem var(--body);cursor:pointer}
+.baking-calendar-grid>button:disabled{background:transparent;border-color:transparent;color:#9b8a80;cursor:default}
+.baking-calendar-grid>button[aria-pressed="true"]{background:var(--brown);color:var(--paper);border-color:var(--brown)}
+.baking-calendar-grid>button:not(:disabled):hover{background:var(--yellow);color:var(--brown)}
+.baking-calendar-note{font-size:.8rem;line-height:1.4;margin:.8rem 0 0}.baking-calendar-selected{display:block;font-size:.875rem;margin:.75rem 0 0;font-weight:800}
+@media(max-width:600px){.billing-fields{grid-template-columns:1fr}.checkout-review-items .checkout-summary-line{grid-template-columns:28px minmax(0,1fr) auto}.checkout-summary-line>.product-option-art{width:28px;height:28px}.checkout-summary-line .quantity-control{width:40px;height:44px}.checkout-summary-line .quantity-input{height:44px}.checkout-summary-name{grid-column:2/4}.summary-line-price{grid-row:2;grid-column:3;justify-self:end}.baking-calendar{padding:.65rem}.baking-calendar-grid{gap:.1rem}}
 </style><meta name="robots" content="noindex,nofollow,noarchive"></head>
 <body class="shop-page checkout-only" data-lang="cs">
 <header class="header wrap chlebell-menu">
@@ -824,12 +849,12 @@ dialog .close { z-index: 2; }
 <p id="date-info" role="status">Kapacitu chlebíčků počítáme po týdnech. V lednu a srpnu máme zavřeno.</p>
 <label>Převzetí nebo doprava<select name="delivery"><option value="pickup" data-fee="0" selected>Osobní odběr v Rožnově · 0 Kč</option><option value="packeta" data-fee="7900">Zásilkovna · box nebo výdejní místo · 79 Kč</option><option value="home" data-fee="12900">Zásilkovna · doručení domů · 129 Kč</option></select></label>
 <p class="preview-field-note">Ukázkové údaje zákazníka</p><div class="checkout-fields">
-<label>Jméno a příjmení<input autocomplete="name" maxlength="120" value="Alex Novák" data-example="name" readonly></label>
-<label>E-mail<input type="email" autocomplete="email" maxlength="254" value="alex@example.com" data-example="email" readonly></label>
-<label data-field="phone">Telefon (povinný pro Zásilkovnu)<input type="tel" autocomplete="tel" maxlength="45" value="+420 000 000 000" data-example="phone" readonly></label>
+<label>Jméno a příjmení<input autocomplete="name" maxlength="120" value="Alex Novák" data-example="name" name="name" required></label>
+<label>E-mail<input type="email" autocomplete="email" maxlength="254" value="alex@example.com" data-example="email" name="email" required></label>
+<label data-field="phone">Telefon<input type="tel" autocomplete="tel" maxlength="45" value="+420 000 000 000" data-example="phone" required="" name="phone"></label>
 <div data-field="point"><div class="packeta-selection"><button type="button" id="demo-packeta-open" class="button button-outline">Vybrat box nebo výdejní místo</button><p id="demo-packeta-selected" role="status">Zatím bez výdejního místa.</p><input type="text" hidden readonly aria-label="Vybrané místo" data-example="point"></div></div>
 <label data-field="address">Ulice, číslo, město a PSČ v ČR<textarea autocomplete="street-address" maxlength="250" rows="2" data-example="address" readonly>Vzorová 1, 756 61 Rožnov</textarea></label>
-</div>
+<fieldset class="billing-fields"><legend>Fakturační adresa</legend><label>Ulice a číslo domu<input name="billing_street" autocomplete="billing address-line1" maxlength="150" required=""></label><label>Město<input name="billing_city" autocomplete="billing address-level2" maxlength="150" required=""></label><label>PSČ<input name="billing_zip" autocomplete="billing postal-code" maxlength="150" required=""></label><label>Země<input name="billing_country" autocomplete="billing country-name" maxlength="150" required="" value="Česko"></label><label>Firma (nepovinné)<input name="billing_company" autocomplete="billing organization" maxlength="150"></label><label>IČO (nepovinné)<input name="billing_ico" autocomplete="off" maxlength="150"></label></fieldset></div>
 <p class="shop-total">Celkem <output id="total">0 Kč</output></p>
 <button class="button button-dark" type="button" id="preview-summary-button">Zobrazit souhrn nanečisto</button>
 <div id="preview-summary" class="shop-notice" role="status" hidden></div></section>
@@ -936,7 +961,7 @@ if (checkout) {
     document.querySelector("#total").value = money.format((pieces ? total : 0) / 100);
     for (const field of checkout.querySelectorAll("[data-field]")) {
       const kind = field.dataset.field;
-      const required = kind === "phone" ? delivery.value !== "pickup" : kind === "point" ? delivery.value === "packeta" : delivery.value === "home";
+      const required = kind === "phone" ? true : kind === "point" ? delivery.value === "packeta" : delivery.value === "home";
       field.hidden = !required;
       const input = field.querySelector("input, textarea");
       if (!input.readOnly) input.required = required;
@@ -1179,6 +1204,33 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
   purchase.append(stepControls);
   let step = 0;
 
+  // The select remains the submitted source of truth; the calendar mirrors its availability.
+  const calendarLabel=date.closest('label');
+  const calendar=create('div','baking-calendar');calendar.setAttribute('role','group');calendar.setAttribute('aria-label',t('Kalendář pečení','Baking calendar'));
+  const calendarHead=create('div','baking-calendar-head'),previousMonth=button('‹',''),nextMonth=button('›',''),monthTitle=create('strong','');
+  previousMonth.setAttribute('aria-label',t('Předchozí měsíc','Previous month'));nextMonth.setAttribute('aria-label',t('Další měsíc','Next month'));
+  calendarHead.append(previousMonth,monthTitle,nextMonth);
+  const calendarGrid=create('div','baking-calendar-grid'),calendarSelected=create('output','baking-calendar-selected');calendarSelected.setAttribute('aria-live','polite');
+  calendar.append(calendarHead,calendarGrid,create('p','baking-calendar-note',t('Barevně jsou dostupné dny pečení. Kapacita se řídí počtem chlebíčků v košíku.','Coloured dates are available baking days. Availability depends on the number of loaves in your cart.')),calendarSelected);
+  calendarLabel.append(calendar);date.hidden=true;
+  const dateOptions=()=>[...date.options].slice(1);
+  const monthOf=value=>value.slice(0,7);
+  let visibleMonth=monthOf(date.value||dateOptions().find(option=>!option.disabled)?.value||dateOptions()[0]?.value||new Date().toISOString());
+  function renderBakingCalendar(){
+    const [year,month]=visibleMonth.split('-').map(Number),firstDay=new Date(Date.UTC(year,month-1,1));
+    monthTitle.textContent=new Intl.DateTimeFormat(t('cs-CZ','en-GB'),{month:'long',year:'numeric',timeZone:'UTC'}).format(firstDay);
+    previousMonth.disabled=visibleMonth<=monthOf(dateOptions()[0]?.value||visibleMonth);nextMonth.disabled=visibleMonth>=monthOf(dateOptions().at(-1)?.value||visibleMonth);
+    calendarGrid.replaceChildren();for(const day of t(['Po','Út','St','Čt','Pá','So','Ne'],['Mo','Tu','We','Th','Fr','Sa','Su']))calendarGrid.append(create('span','',day));
+    const offset=(firstDay.getUTCDay()+6)%7,days=new Date(Date.UTC(year,month,0)).getUTCDate();
+    for(let i=0;i<offset;i++)calendarGrid.append(create('span',''));
+    for(let day=1;day<=days;day++){
+      const value=visibleMonth+'-'+String(day).padStart(2,'0'),option=dateOptions().find(o=>o.value===value),pick=button(String(day),'');pick.disabled=!option||option.disabled;pick.setAttribute('aria-pressed',String(date.value===value));pick.setAttribute('aria-label',option?.textContent||new Intl.DateTimeFormat(t('cs-CZ','en-GB'),{dateStyle:'long',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z')));
+      pick.addEventListener('click',()=>{date.value=value;date.dispatchEvent(new Event('change',{bubbles:true}));calendarGrid.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});});calendarGrid.append(pick);
+    }
+    calendarSelected.textContent=date.value?date.selectedOptions[0].textContent:t('Vyberte den pečení v kalendáři.','Choose a baking date in the calendar.');
+  }
+  for(const [control,delta] of [[previousMonth,-1],[nextMonth,1]])control.addEventListener('click',()=>{const d=new Date(visibleMonth+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+delta);visibleMonth=d.toISOString().slice(0,7);renderBakingCalendar();});
+
   function quantityControls(product) {
     const controls=create('div','cart-quantity');
     const minus=button('−','quantity-control'),plus=button('+','quantity-control');
@@ -1238,6 +1290,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
       option.disabled = capacity<info.breads;
     }
     if (date.selectedOptions[0]?.disabled) date.value = '';
+    renderBakingCalendar();
   }
   function change(product, diff, restoreFocus) {
     const current = count(product);
@@ -1311,6 +1364,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
     location.hash='pokladna';
   });
   function validate(panel) {
+    if(panel===first&&!date.value){feedback(t('Vyberte termín pečení.','Choose a baking date.'));calendar.querySelector('button:not(:disabled)')?.focus();return false;}
     if (panel===first && delivery.value==='packeta') {
       const selected = form.querySelector('#packeta-point-id,[data-example="point"]');
       if (!selected?.value) {
