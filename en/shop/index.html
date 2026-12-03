@@ -1219,12 +1219,12 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
     const copy=create('span','delivery-option-copy');copy.append(create('strong','',deliveryCopy[key][0]),create('small','',deliveryCopy[key][1]),create('b','',option?price.format(Number(option.dataset.fee)/100):t('Nedostupné','Unavailable')));
     label.append(input,img,copy);input.addEventListener('input',()=>{if(input.checked&&option){delivery.value=key;delivery.dispatchEvent(new Event('change',{bubbles:true}));}});deliveryGrid.append(label);
   }
-  const address=form.querySelector('[data-field="address"]');
+  const address=fields.querySelector('[data-field="address"]');
   let shippingBlock=null,sameAddress=null;
   if(address){
     address.removeAttribute('data-field');address.classList.add('shipping-address-inner');
     shippingBlock=create('section','shipping-address-block');const heading=create('h3','',t('Dodací adresa','Delivery address'));const label=create('label','same-address-check');
-    sameAddress=form.querySelector('[name="address_same"]')||create('input');sameAddress.type='checkbox';sameAddress.name='address_same';sameAddress.value='yes';if(!sameAddress.isConnected)sameAddress.checked=true;
+    sameAddress=form.querySelector('[name="address_same"]')||create('input');sameAddress.type='checkbox';sameAddress.name='address_same';sameAddress.value='yes';if(!sameAddress.isConnected)sameAddress.checked=form.dataset.restore==='server'?form.dataset.addressSame==='yes':true;
     label.append(sameAddress,create('span','',t('Stejná jako fakturační','Same as billing address')));
     const collapse=create('div','shipping-address-collapse');collapse.append(address);shippingBlock.append(heading,label,collapse);fields.append(shippingBlock);
   }
