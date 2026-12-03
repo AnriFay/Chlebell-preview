@@ -1217,7 +1217,7 @@ for (const filter of document.querySelectorAll('[data-category-filter]')) {
     const option=[...delivery.options].find(o=>o.value===key),label=create('label','delivery-option'),input=create('input');input.type='radio';input.name='delivery_choice';input.value=key;input.disabled=!option;
     const img=create('img','delivery-art');img.src=key==='pickup'?'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/delivery-pickup.webp':key==='packeta'?'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/delivery-packeta.webp':'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/delivery-home.webp';img.alt='';img.width=64;img.height=64;
     const copy=create('span','delivery-option-copy');copy.append(create('strong','',deliveryCopy[key][0]),create('small','',deliveryCopy[key][1]),create('b','',option?price.format(Number(option.dataset.fee)/100):t('Nedostupné','Unavailable')));
-    label.append(input,img,copy);input.addEventListener('change',()=>{if(input.checked&&option){delivery.value=key;delivery.dispatchEvent(new Event('change',{bubbles:true}));}});deliveryGrid.append(label);
+    label.append(input,img,copy);input.addEventListener('input',()=>{if(input.checked&&option){delivery.value=key;delivery.dispatchEvent(new Event('change',{bubbles:true}));}});deliveryGrid.append(label);
   }
   const address=form.querySelector('[data-field="address"]');
   let shippingBlock=null,sameAddress=null;
