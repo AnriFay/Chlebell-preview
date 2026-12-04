@@ -1050,6 +1050,8 @@ body:has(.cart-dialog[open]){overflow:hidden}
  const english=document.documentElement.lang==='en',lang=english?'en':'cs',data=document.querySelector('#catalog-data');
  if(data){
   const products=JSON.parse(data.textContent);
+  for(const product of saved.newProducts||[]){products[product.key]={name:product['name_'+lang],photo:product.photo,category:product.category==='bread'?'loaf':'treat',sort_order:saved.display?.[product.key]?.order||9999,bestseller:product.bestseller,variants:product.variants.filter(v=>v.active).map(v=>({key:'qty['+v.id+']',sku:v.sku,size:v['size_'+lang],price:v.price,details:product['details_'+lang]}))};}
+
   for(const [key,p] of Object.entries(products)){
    const display=saved.display?.[key],meta=saved.products?.[key];
    if(display&&Number.isInteger(display.order)&&display.order>=0&&display.order<=9999){p.sort_order=display.order;p.bestseller=display.bestseller===true}
@@ -1060,6 +1062,14 @@ body:has(.cart-dialog[open]){overflow:hidden}
   }
   data.textContent=JSON.stringify(Object.fromEntries(Object.entries(products).sort((a,b)=>a[1].sort_order-b[1].sort_order)));
  }
+ const checkout=document.querySelector('#checkout'),template=checkout?.querySelector('.basket-item');
+ if(template)for(const product of saved.newProducts||[]){
+  const variants=product.variants.filter(v=>v.active&&v.price);if(!variants.length)continue;
+  const card=template.cloneNode(true);card.id=product.key;card.dataset.category=product.category==='bread'?'loaf':'treat';card.querySelector('h2').textContent=product['name_'+lang];
+  const image=card.querySelector('.basket-art img');if(product.photo)image.src=/^(?:\/|data:|https:)/.test(product.photo)?product.photo:'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/'+product.photo;else card.querySelector('.basket-art')?.remove();
+  const list=card.querySelector('.variant-list'),labelTemplate=list.querySelector('label').cloneNode(true);list.replaceChildren();
+  for(const variant of variants){const label=labelTemplate.cloneNode(true);label.id=variant.sku;label.querySelector('.variant-name').textContent=variant['size_'+lang];label.querySelector('small').textContent=variant.price/100+(english?' CZK':' Kč');const field=label.querySelector('input');field.name='qty['+variant.id+']';field.dataset.price=variant.price;field.dataset.bread=product.category==='bread'?'1':'0';field.value='0';field.setAttribute('aria-label',product['name_'+lang]+', '+variant['size_'+lang]);list.append(label);}template.parentElement.append(card);
+ }
  for(const field of document.querySelectorAll('#checkout input[data-price]')){
   const card=field.closest('.basket-item'),label=field.closest('label'),sku=label.id.replace(/-choice$/,''),price=saved.prices?.[sku],variant=saved.variants?.[sku],key=field.dataset.bread==='1'?sku.replace(/-(small|large)$/,''):sku,meta=saved.products?.[key];
   if(variant?.active===false){label.remove();if(!card.querySelector('input[data-price]'))card.remove();continue;}
@@ -1069,7 +1079,22 @@ body:has(.cart-dialog[open]){overflow:hidden}
  }
 })();
 </script>
-<script>// Chlebell motion layer: scroll reveal, add-to-cart feedback and animated dialog closing.
+<script>(() => {
+ let settings={},media={};try{settings=JSON.parse(localStorage.getItem('chlebell-preview-settings-v1')||'{}');media=JSON.parse(localStorage.getItem('chlebell-preview-media-v1')||'{}');}catch{}
+ const imageMap={};for(const [path,value] of Object.entries(media.overrides||{})){const upload=(media.uploads||[]).find(u=>u.id===path);imageMap[upload?.path||path]=value.data;}
+ const assetPath=src=>{if(src.startsWith('data:'))return src;try{const u=new URL(src,location.href);const part=u.pathname.match(/\/assets\/[^/]+$/);return part?part[0]:src;}catch{return src;}};
+ const resolve=src=>imageMap[assetPath(src)]||src;
+ const catalog=document.querySelector('#catalog-data');if(catalog){const products=JSON.parse(catalog.textContent);for(const product of Object.values(products))if(product.photo)product.photo=resolve(/^(?:\/|data:|https:)/.test(product.photo)?product.photo:'https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/'+product.photo);catalog.textContent=JSON.stringify(products);}
+ for(const img of document.querySelectorAll('img[src]')){const old=img.getAttribute('src');const replacement=resolve(old);if(replacement!==old)img.src=replacement;if(settings.seo?.logo&&assetPath(old)==='https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp')img.src=resolve(settings.seo.logo);}
+ const lang=document.documentElement.lang==='en'?'en':'cs';
+ function meta(name,value,property=false){if(!value)return;let node=document.querySelector('meta['+(property?'property':'name')+'="'+name+'"]');if(!node){node=document.createElement('meta');node.setAttribute(property?'property':'name',name);document.head.append(node);}node.content=value;}
+ if(document.querySelector('#catalog-data')){if(settings.seo?.['title_'+lang])document.title=settings.seo['title_'+lang];meta('description',settings.seo?.['description_'+lang]);for(const field of ['title','description','image']){const value=settings.sharing?.[field==='image'?field:field+'_'+lang];meta('og:'+field,value,true);meta('twitter:'+field,value);}}
+ if(settings.seo?.favicon){let icon=document.querySelector('link[rel=icon]');if(!icon){icon=document.createElement('link');icon.rel='icon';document.head.append(icon);}icon.href=resolve(settings.seo.favicon);}
+ const delivery=document.querySelector('#checkout select[name=delivery]');
+ if(delivery){for(const option of [...delivery.options]){const id={pickup:'pickup',packeta:'packeta',home:'packeta_home'}[option.value],state=settings.providers?.[id];if(!state)continue;if(state.enabled===false){option.remove();continue;}if(state.tiers?.length)option.dataset.tiers=JSON.stringify(state.tiers);}}
+ window.chlebellPreviewResolveImage=resolve;
+})();
+</script><script>// Chlebell motion layer: scroll reveal, add-to-cart feedback and animated dialog closing.
 (() => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
