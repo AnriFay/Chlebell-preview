@@ -674,6 +674,19 @@ dialog .close { z-index: 2; }
 .catalog-display-editor th,.catalog-display-editor td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #4b201b20; }
 .catalog-display-editor input[type="number"] { width: 6rem; min-height: 44px; }
 .catalog-display-editor .admin-check { margin: 0; white-space: nowrap; }
+
+
+/* Use the supplied marks in the catalog and product detail. */
+.catalog-card img.product-quality-badge { position: absolute; z-index: 2; top: .7rem; right: .7rem; width: clamp(56px, 6vw, 76px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 50%; background: #fff; pointer-events: none; }
+.catalog-card button:hover img.product-quality-badge { scale: 1; }
+.product-detail-badges { display: flex; flex: none; align-items: center; gap: .75rem; margin-bottom: .85rem; padding-right: 2.5rem; }
+.product-detail-badges[hidden] { display: none; }
+.product-detail-badges .bestseller-ribbon { position: static; flex: none; }
+.product-detail-badges img.product-quality-badge { width: 64px; height: 64px; object-fit: contain; border-radius: 50%; background: #fff; }
+@media (max-width: 630px) {
+  .product-detail-badges { gap: .5rem; margin-bottom: .5rem; }
+  .product-detail-badges img.product-quality-badge { width: 48px; height: 48px; }
+}
 </style><style>/* Shared bakery illustrations for the basket and checkout. */
 .product-option-art{display:block;flex:none;max-width:100%;background-image:url("https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/product-icons-v2.png");background-repeat:no-repeat;background-size:300% 200%;background-position:0 0}
 .product-option-art[data-kind="large"]{background-position:49% 0}.product-option-art[data-kind="cookies"]{background-position:100% 0}.product-option-art[data-kind="brownies"]{background-position:0 100%}.product-option-art[data-kind="granola"]{background-position:50% 100%}
@@ -971,6 +984,26 @@ const title = document.querySelector("#product-title");
 const description = document.querySelector("#product-description");
 const order = document.querySelector("#product-order");
 
+function appendProductBadges(container, key, product) {
+  if (product.bestseller) {
+    const ribbon = document.createElement("span");
+    ribbon.className = "bestseller-ribbon";
+    ribbon.textContent = "Bestseller";
+    container.append(ribbon);
+  }
+  const badge = key === "quince" ? {file:"perla-zlinska.webp", label:"Perla Zlínska 2019"}
+    : key === "granola" ? {file:"vegan.webp", label:en ? "Vegan" : "Veganská"} : null;
+  if (badge) {
+    const image = document.createElement("img");
+    image.className = "product-quality-badge";
+    image.src = `https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/${badge.file}`;
+    image.alt = badge.label;
+    image.title = badge.label;
+    image.width = 72; image.height = 72;
+    container.append(image);
+  }
+}
+
 for (const [key, product] of Object.entries(products)) {
   const article = document.createElement("article");
   article.className = "catalog-card";
@@ -1001,13 +1034,7 @@ for (const [key, product] of Object.entries(products)) {
     art.className = "product-option-art"; art.dataset.kind = "large";
     placeholder.append(art); button.append(placeholder);
   }
-  if (product.bestseller) {
-    const ribbon = document.createElement("span");
-    ribbon.className = "bestseller-ribbon"; ribbon.textContent = "Bestseller";
-    button.append(ribbon);
-  }
-  const quality = key === "quince" ? "Perla Zlínska 2019" : key === "granola" ? (en ? "Vegan" : "Veganská") : "";
-  if (quality) { const note=document.createElement("span");note.className="catalog-quality-note";note.textContent=quality;button.append(note); }
+  appendProductBadges(button, key, product);
   button.append(label);
   article.append(button);
   list.append(article);
@@ -1029,6 +1056,15 @@ document.querySelector("main").addEventListener("click", (event) => {
   const key = button.dataset.product;
   const product = products[key];
   if (!product) return;
+  let badges = dialog.querySelector(".product-detail-badges");
+  if (!badges) {
+    badges = document.createElement("div");
+    badges.className = "product-detail-badges";
+    title.before(badges);
+  }
+  badges.replaceChildren();
+  appendProductBadges(badges, key, product);
+  badges.hidden = !badges.childElementCount;
   image.hidden = !product.photo;
   if (product.photo) image.src = (/^(?:\/|data:|https:)/.test(product.photo) ? product.photo : `https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/${product.photo}`);
   image.alt = product.name;
@@ -1045,6 +1081,7 @@ dialog.addEventListener("click", (event) => {
   if (event.clientX < rectangle.left || event.clientX > rectangle.right ||
       event.clientY < rectangle.top || event.clientY > rectangle.bottom) dialog.close();
 });
+
 
 
 </script>
@@ -1365,14 +1402,14 @@ dialog.addEventListener("click", (event) => {
   const items=create('div','home-cart-items'); const total=create('strong','home-cart-total');
   const checkout=create('a','button button-dark',t('Přejít k pokladně','Go to checkout'));
   // Demo and PHP checkout share quantity keys and the same local basket.
-  checkout.href=document.querySelector('meta[name="chlebell-preview"]') ? (en?'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html?v=chlebell-ux1#pokladna':'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html?v=chlebell-ux1#pokladna') : (en?'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html?v=chlebell-ux1#pokladna':'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html?v=chlebell-ux1#pokladna');
+  checkout.href=document.querySelector('meta[name="chlebell-preview"]') ? (en?'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/shop/index.html#pokladna?v=chlebell-ux1':'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html#pokladna?v=chlebell-ux1') : (en?'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html?lang=en#pokladna?v=chlebell-ux1':'https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/index.html#pokladna?v=chlebell-ux1');
   const continueShopping=button(t('Ještě něco vybrat','Continue shopping'),'button button-outline');
   const foot=create('div','home-cart-foot');foot.append(total,checkout,continueShopping);dialog.append(head,items,foot);document.body.append(dialog);
   close.addEventListener('click',()=>dialog.close());continueShopping.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   function render() {
-    const n=count();navText.textContent=t('Košík','Cart')+' ('+n+')';floatText.textContent=t('Košík','Cart')+' · '+n;floating.hidden=!n;
-    nav.setAttribute('aria-label',t('Otevřít košík, kusů: ','Open cart, items: ')+n);
+    const n=count();navText.textContent=n?t('Košík','Cart')+' ('+n+')':t('Objednat','Order');floatText.textContent=t('Košík','Cart')+' · '+n;floating.hidden=!n;
+    nav.setAttribute('aria-label',n?t('Otevřít košík, kusů: ','Open cart, items: ')+n:t('Objednat, prohlédnout celou nabídku','Order, browse all products'));
     items.replaceChildren();
     if(!n)items.append(create('p','',t('Košík je zatím prázdný. Vyberte si něco dobrého z nabídky.','Your cart is empty. Pick something from our goodies.')));
     for(const [key,quantity] of Object.entries(cart)) {
@@ -1499,13 +1536,23 @@ dialog.addEventListener("click", (event) => {
     if(unique.length){ingredients.append(create('h3','',t('Složení a alergeny','Ingredients and allergens')));for(const text of unique)ingredients.append(create('p','',text));}
   });
   function open(){read();render();dialog.showModal();}
-  nav.addEventListener('click',open);floating.addEventListener('click',open);
+  nav.addEventListener('click',()=>{
+    read();render();
+    if(count()){open();return;}
+    const catalog=document.querySelector('#vsechny-dobroty');
+    if(catalog){
+      catalog.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      if(!catalog.hasAttribute('tabindex'))catalog.tabIndex=-1;
+      catalog.focus({preventScroll:true});
+    }
+  });floating.addEventListener('click',open);
   window.addEventListener('storage',e=>{if(e.key===storageKey){read();render();}});
   window.addEventListener('pageshow',()=>{read();render();});
   read();render();
   if(location.hash==='#kosik')open();
   window.addEventListener('hashchange',()=>{if(location.hash==='#kosik'&&!dialog.open)open();});
 })();
+
 
 </script><script>(() => {
   const header = document.querySelector('.header');
