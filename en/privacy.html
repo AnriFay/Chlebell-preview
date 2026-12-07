@@ -139,8 +139,8 @@
 :root {
   --cream: #fff6e8;
   --paper: #fffaf1;
-  --peach: #ffa486;
-  --peach-light: #ffbaa4;
+  --peach: #F9AE10;
+  --peach-light: #FCD780;
   --yellow: #ffdb49;
   --orange: #bb3815;
   --brown: #4b201b;
@@ -328,6 +328,16 @@ dialog img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; }
   .flag-switch svg { width:19px; }
   .chlebell-menu .shop-nav-link { padding-inline:.66rem; }
 }
+
+/* Jason's original logo lettering and orange identity. */
+.hero h1.hero-brand{display:flex;justify-content:center;align-items:center;text-indent:0;letter-spacing:normal;line-height:1;font-size:inherit}
+.hero-brand-name{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.hero-wordmark{display:block;width:min(100%,1080px);height:auto;overflow:visible}
+.hero-kicker{letter-spacing:.12em;font-size:clamp(.68rem,1.1vw,.84rem)}
+.story-award{font-weight:650}.story-award a{text-underline-offset:.2em}
+@media(max-width:600px){.hero-wordmark{width:100%}.hero h1.hero-brand{inset:13% 0 auto}}
+
+.catalog-card>button{position:relative}.catalog-quality-note{position:absolute;top:12px;left:12px;z-index:2;max-width:calc(100% - 24px);padding:.4em .75em;background:var(--paper);color:var(--brown);border:1px solid #4b201b26;border-radius:20px;font:700 .75rem/1.2 var(--body)}
 </style><meta name="chlebell-preview" content="true"><style>.ch-footer {
   background: #461f19;
   color: #fff7ed;
@@ -340,20 +350,20 @@ dialog img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; }
   align-items: start;
 }
 .ch-footer a, .ch-footer button { color: inherit; }
-.ch-footer-contact a, .ch-footer-legal a, .ch-footer-legal button { text-decoration: underline; text-underline-offset: .23em; text-decoration-color: #ffc0a1; }
-.ch-footer a:hover, .ch-footer button:hover { color: #ffc0a1; }
+.ch-footer-contact a, .ch-footer-legal a, .ch-footer-legal button { text-decoration: underline; text-underline-offset: .23em; text-decoration-color: #FCD780; }
+.ch-footer a:hover, .ch-footer button:hover { color: #FCD780; }
 .ch-footer-brand img { display: block; width: clamp(110px, 12vw, 140px); height: auto; border-radius: 50%; background: #fff7ed; padding: 4px; }
 .ch-footer-brand p { margin: .9rem 0; color: #f2d8cc; }
 .ch-footer-brand p span { padding-inline: .1rem; }
 .ch-footer-social { display: flex; gap: .55rem; flex-wrap: wrap; }
-.ch-footer-social a { display: inline-flex; align-items: center; min-height: 44px; gap: .45rem; padding: .4rem .67rem; border: 1px solid #ffc0a1; border-radius: .7rem; text-decoration: none; font-size: .88rem; }
+.ch-footer-social a { display: inline-flex; align-items: center; min-height: 44px; gap: .45rem; padding: .4rem .67rem; border: 1px solid #FCD780; border-radius: .7rem; text-decoration: none; font-size: .88rem; }
 .ch-footer-social img { width: 21px; height: 21px; border-radius: 0; filter: invert(1); }
-.ch-footer-heading { color: #ffc0a1; font-weight: 800; margin: 0 0 .6rem; }
+.ch-footer-heading { color: #FCD780; font-weight: 800; margin: 0 0 .6rem; }
 .ch-footer-legal ul { list-style: none; margin: 0; padding: 0; }
 .ch-footer-legal li + li { margin-top: .42rem; }
 .ch-footer-legal button { background: transparent; font: inherit; border: 0; padding: .16rem 0; text-align: left; cursor: pointer; }
 .ch-footer address { font-style: normal; margin-bottom: .7rem; }
-.ch-footer a:focus-visible, .ch-footer button:focus-visible { outline: 2px solid #ffc0a1; outline-offset: 4px; }
+.ch-footer a:focus-visible, .ch-footer button:focus-visible { outline: 2px solid #FCD780; outline-offset: 4px; }
 .privacy-notice {
   position: fixed;
   z-index: 70;
@@ -382,7 +392,7 @@ dialog img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; }
   border: 1.5px solid #461f19;
   border-radius: .7rem;
   padding: .35rem .48rem;
-  background: #ffc0a1;
+  background: #FCD780;
   color: #461f19;
   font: inherit;
   font-weight: 800;
@@ -547,7 +557,7 @@ dialog .close { z-index: 2; }
 .withdrawal-form label { display: grid; gap: .35rem; font-weight: 800; }
 .withdrawal-form small { font-weight: 500; opacity: .8; }
 .withdrawal-form input, .withdrawal-form textarea { font: inherit; padding: .7rem .8rem; border: 1.5px solid #4b201b66; border-radius: 10px; background: #fff; color: inherit; }
-.withdrawal-form input:focus, .withdrawal-form textarea:focus { outline: 3px solid var(--peach, #ffa486); border-color: var(--brown, #4b201b); }
+.withdrawal-form input:focus, .withdrawal-form textarea:focus { outline: 3px solid var(--peach, #F9AE10); border-color: var(--brown, #4b201b); }
 .withdrawal-form .button { justify-self: start; }
 .withdrawal-summary { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.2rem; margin: 1.2rem 0; padding: 1rem 1.2rem; background: #fff3e2; border-radius: 14px; }
 .withdrawal-summary dt { font-weight: 800; }
@@ -809,7 +819,7 @@ dialog .close { z-index: 2; }
 <p>You may ask for access to your data, correction, deletion, restriction or portability where applicable. You may object to processing based on legitimate interests and withdraw consent at any time in Cookie settings. You can also lodge a complaint with the <a href="https://uoou.gov.cz/">Czech Office for Personal Data Protection</a>.</p>
 </article>
 </main>
-<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html?v=chlebell-ux1"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a><p>Mgr. Hana Bellová <span>·</span> Business ID 74240129</p><div class="ch-footer-social"><a href="https://www.instagram.com/chlebellbakery/"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Visit the bakery</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Shopping and privacy"><p class="ch-footer-heading">Shopping and privacy</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/terms.html?v=chlebell-ux1">Terms and conditions</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/privacy.html?v=chlebell-ux1">Privacy notice</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/cookies.html?v=chlebell-ux1">Cookie policy</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/complaints-and-withdrawal.html?v=chlebell-ux1">Complaints and withdrawal</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/delivery-and-payment.html?v=chlebell-ux1">Delivery and payment</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/withdrawal.html?v=chlebell-ux1">Withdraw from contract here</a></li><li><button type="button" data-privacy-open>Cookie settings</button></li></ul></nav></div><div class="wrap preview-admin-link"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/sprava/index.html?v=chlebell-ux1">Preview administration</a></div></footer>
+<footer class="ch-footer"><div class="wrap ch-footer-grid"><div class="ch-footer-brand"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/index.html?v=chlebell-ux1"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/chlebell-logo.webp" alt="Chlebell" width="400" height="400"></a><p>Mgr. Hana Bellová <span>·</span> Business ID 74240129</p><div class="ch-footer-social"><a href="https://www.google.com/maps/search/?api=1&amp;query=Chlebell%2C+1.+m%C3%A1je+2609%2C+Ro%C5%BEnov+pod+Radho%C5%A1t%C4%9Bm" target="_blank" rel="noopener noreferrer"><svg viewbox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path></svg>Google ratings</a><a href="https://www.instagram.com/chlebellbakery/" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/instagram.svg" alt="" width="21" height="21">Instagram</a><a href="https://www.tripadvisor.com/Restaurant_Review-g274720-d22989671-Reviews-Chlebell-Roznov_pod_Radhostem_Zlin_Region_Moravia.html" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/assets/tripadvisor.svg" alt="" width="21" height="21">Tripadvisor</a></div></div><div class="ch-footer-contact"><p class="ch-footer-heading">Visit the bakery</p><address>1. máje 2609<br>Rožnov pod Radhoštěm</address><a href="mailto:info@chlebell.cz">info@chlebell.cz</a><br><a href="tel:+420777553946">+420 777 553 946</a></div><nav class="ch-footer-legal" aria-label="Shopping and privacy"><p class="ch-footer-heading">Shopping and privacy</p><ul><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/terms.html?v=chlebell-ux1">Terms and conditions</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/privacy.html?v=chlebell-ux1">Privacy notice</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/cookies.html?v=chlebell-ux1">Cookie policy</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/complaints-and-withdrawal.html?v=chlebell-ux1">Complaints and withdrawal</a></li><li><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/delivery-and-payment.html?v=chlebell-ux1">Delivery and payment</a></li><li><a class="ch-footer-withdraw" href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/en/withdrawal.html?v=chlebell-ux1">Withdraw from contract here</a></li><li><button type="button" data-privacy-open>Cookie settings</button></li></ul></nav></div><div class="wrap preview-admin-link"><a href="https://html-preview.github.io/?url=https://raw.githubusercontent.com/AnriFay/Chlebell-preview/main/obchod/sprava/index.html?v=chlebell-ux1">Preview administration</a></div></footer>
 <script>(() => {
   const source=new URLSearchParams(location.search).get('url');
   if(!source)return;
